@@ -12,6 +12,7 @@ function validEntry(e) {
   return e && typeof e.id === 'string' && ['expense','income'].includes(e.type)
     && Number.isSafeInteger(e.cents) && e.cents > 0 && e.cents <= 99999999900
     && categories[e.type].includes(e.category) && typeof e.note === 'string' && e.note.length <= 100
+    && (e.accountId === undefined || typeof e.accountId === 'string')
     && typeof e.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.date)
     && !Number.isNaN(Date.parse(e.date)) && new Date(e.date).toISOString().slice(0,10) === e.date;
 }
@@ -100,6 +101,7 @@ $('entryForm').onsubmit = event => {
   event.preventDefault();
   const e = {id:editing || (Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),
     type, cents:Math.round(Number($('amount').value)*100), category:$('category').value,
+    accountId:$('entryAccount').value || '',
     date:$('date').value, note:$('note').value.trim()};
   if (!validEntry(e)) { alert('请检查金额和日期。'); return; }
   const next = editing ? entries.map(x => x.id === editing ? e : x) : [...entries,e];
@@ -116,7 +118,7 @@ function download(content, mime, ext) {
   const a = document.createElement('a'); a.href=url; a.download='小账本-'+localDate()+'.'+ext;
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url),30000);
 }
-$('exportJson').onclick = () => download(JSON.stringify({version:1,entries},null,2),'application/json','json');
+$('exportJson').onclick = () => download(JSON.stringify({version:1,entries,preferences:getPreferences()},null,2),'application/json','json');
 function csvCell(v) {
   let s = String(v);
   if (/^[\s]*[=+@\-\t\r]/.test(s)) s = "'"+s;
@@ -133,7 +135,9 @@ $('importFile').onchange = async event => {
     const data = JSON.parse(await file.text());
     if (data.version !== 1 || !Array.isArray(data.entries) || !data.entries.every(validEntry)
       || new Set(data.entries.map(e => e.id)).size !== data.entries.length) throw Error('格式不正确');
+    if (data.preferences !== undefined && !validPreferences(data.preferences)) throw Error('设置格式不正确');
     if (confirm('恢复备份将替换当前全部账单，是否继续？') && persist(data.entries)) {
+      if (data.preferences !== undefined) savePreferences(data.preferences);
       $('status').textContent='已恢复 '+data.entries.length+' 笔账单。'; render();
     }
   } catch (e) { $('status').textContent='恢复失败：'+e.message; }
