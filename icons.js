@@ -36,7 +36,18 @@ Object.assign(lineIcons,{
   upload:'<path d="M12 16V4m-5 5 5-5 5 5M4 17v3h16v-3"/>',
   transfer:'<path d="M3 8h16m-4-4 4 4-4 4M21 16H5m4-4-4 4 4 4"/><circle class="iconAccent" cx="4" cy="8" r="2"/>'
 });
+const illustratedIcons={
+  ledger:'ledger',calendar:'calendar',chart:'coins',wallet:'wallet',food:'food',transit:'transit',
+  shopping:'shopping',home:'home',daily:'daily',health:'health',fun:'fun',work:'work',
+  gift:'gift',redpacket:'redpacket',invest:'invest',note:'note',budget:'budget',records:'note',
+  pie:'coins',trend:'piggy',accounts:'fortune',coin:'coin',tag:'tag',date:'calendar',
+  memo:'note',backup:'backup',download:'backup',upload:'backup',transfer:'transfer'
+};
 function uiIcon(name) {
+  if(illustratedIcons[name]) {
+    const img=document.createElement('img'); img.src='./illustrations/'+illustratedIcons[name]+'.png';
+    img.alt=''; img.setAttribute('aria-hidden','true'); img.classList.add('uiIcon','illustrationIcon'); return img;
+  }
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 24 24'); svg.setAttribute('fill','none');
   svg.setAttribute('stroke','currentColor'); svg.setAttribute('stroke-width','1.7');

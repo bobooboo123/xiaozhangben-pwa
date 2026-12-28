@@ -1,5 +1,7 @@
-const cacheName = 'xiaozhangben-shell-v5';
-const files = ['./','./index.html','./style.css?v=5','./icons.js?v=5','./app.js?v=5','./features.js?v=5','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const cacheName = 'xiaozhangben-shell-v6';
+const art = ['fortune','budget','piggy','coins','wallet','coin','calendar','backup','ledger','tag','transfer',
+  'food','transit','shopping','home','daily','health','fun','work','gift','invest','redpacket','note'];
+const files = ['./','./index.html','./style.css?v=6','./icons.js?v=6','./app.js?v=6','./features.js?v=6','./manifest.webmanifest','./icon-192.png','./icon-512.png',...art.map(n=>'./illustrations/'+n+'.png')];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files.map(path=>new Request(path,{cache:'reload'})))).then(() => self.skipWaiting()));
 });

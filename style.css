@@ -114,3 +114,15 @@ dialog p,.muted{color:var(--muted);font-size:14px;line-height:1.6}
 .close .uiIcon{width:17px;height:17px;margin:auto}
 .emptyIcon{width:38px;height:38px;display:grid;place-items:center;margin:0 auto 9px;border-radius:14px;background:#e7e4ff;color:#6254ad}
 .emptyIcon .uiIcon{width:23px;height:23px}
+.illustrationIcon{object-fit:contain;display:block}
+.headingBadge{width:46px;height:46px;background:transparent;border-radius:14px}
+.headingBadge .illustrationIcon{width:46px;height:46px}
+.iconHeading{gap:8px}
+.badge{width:48px;height:48px;border-radius:16px}
+.badge .illustrationIcon{width:43px;height:43px}
+.logo{width:51px;height:51px;background:#e6e8ff;box-shadow:0 4px 12px #626bd124}
+.logo .illustrationIcon{width:47px;height:47px}
+nav .illustrationIcon{width:29px;height:29px}
+.fieldTitle .illustrationIcon,.iconAction .illustrationIcon,.chip .illustrationIcon{width:22px;height:22px}
+.emptyIcon .illustrationIcon{width:34px;height:34px}
+.fortuneMascot{width:clamp(82px,27vw,125px);height:auto;flex-shrink:0;object-fit:contain}

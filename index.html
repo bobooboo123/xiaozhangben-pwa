@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="小账本">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <title>小账本</title>
 </head>
 <body>
@@ -18,7 +18,8 @@
   <section class="summary">
     <div class="month"><button id="prev" aria-label="上个月" data-icon="left"></button><strong id="monthLabel"></strong><button id="next" aria-label="下个月" data-icon="right"></button></div>
     <div class="heroRow"><div class="heroText"><div class="caption">所选月份结余</div><div id="balance" class="balance">¥0.00</div></div>
-      <svg class="mascot" viewBox="0 0 120 110" aria-hidden="true">
+      <img class="fortuneMascot" src="illustrations/fortune.png" alt="">
+      <svg class="mascot" viewBox="0 0 120 110" aria-hidden="true" hidden>
         <path d="M18 23l3-7 3 7 7 3-7 3-3 7-3-7-7-3z" fill="#fce3a3"/>
         <path d="M99 7l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#d0f2df"/>
         <g transform="rotate(9 62 56)" stroke="#343d78" stroke-width="2.5" stroke-linejoin="round">
@@ -62,7 +63,7 @@
 <dialog id="budgetDialog"><form id="budgetForm"><div class="dialoghead"><h2>设置月度预算</h2><button type="button" class="close" data-close="budgetDialog">×</button></div><p id="budgetMonth"></p><label>预算金额（元）<input id="budgetAmount" type="number" inputmode="decimal" min="0" max="999999999" step="0.01" required></label><p>设为 0 可取消该月预算。</p><button class="primary">保存预算</button></form></dialog>
 <dialog id="accountDialog"><div class="dialoghead"><h2>管理账户</h2><button class="close" data-close="accountDialog">×</button></div><div id="accountManageList"></div><form id="accountForm"><label>账户名称<input id="accountName" maxlength="20" required placeholder="例如 储蓄卡"></label><label>初始余额（元）<input id="accountOpening" type="number" inputmode="decimal" step="0.01" required value="0"></label><button id="accountSave" class="primary">添加账户</button></form><p>初始余额加上所有关联账单及转账，得到当前余额。</p></dialog>
 <dialog id="transferDialog"><form id="transferForm"><div class="dialoghead"><h2>账户间转账</h2><button type="button" class="close" data-close="transferDialog">×</button></div><label>转出账户<select id="fromAccount" required></select></label><label>转入账户<select id="toAccount" required></select></label><label>金额（元）<input id="transferAmount" type="number" inputmode="decimal" min="0.01" max="999999999" step="0.01" required></label><label>日期<input id="transferDate" type="date" required></label><button class="primary">记录转账</button></form><div id="transferList"></div></dialog>
-<script src="icons.js?v=5"></script>
-<script src="app.js?v=5"></script>
-<script src="features.js?v=5"></script>
+<script src="icons.js?v=6"></script>
+<script src="app.js?v=6"></script>
+<script src="features.js?v=6"></script>
 </body></html>
