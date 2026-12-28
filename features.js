@@ -1,6 +1,6 @@
 // Additional settings are kept separately from the original bill storage.
 const prefKey = 'xiaozhangben.preferences.v1';
-const palette = ['#265e47','#74a484','#d4a65e','#7893ac','#b98179','#9b8eb5','#87a9a4','#b8ac88'];
+const palette = ['#626bd1','#89bcae','#e8be71','#78a9df','#a99be1','#9bcdd7','#818fc5','#c2c9e4'];
 const defaults = () => ({budgets:{}, accounts:[
   {id:'wechat',name:'微信',opening:0},{id:'alipay',name:'支付宝',opening:0},{id:'bank',name:'银行卡',opening:0}
 ], transfers:[]});
@@ -43,7 +43,7 @@ function quickCategories() {
   recent.forEach(e => counts.set(e.category,(counts.get(e.category)||0)+1));
   const choices=[...new Set([...counts.keys(),...categories[type]])].sort((a,b)=>(counts.get(b)||0)-(counts.get(a)||0)).slice(0,4);
   choices.forEach(c => {
-    const b=node('button','chip',(icons[c]||'')+' '+c); b.type='button';
+    const b=node('button','chip',c); b.type='button';
     b.classList.toggle('chosen',$('category').value === c);
     b.onclick=() => { $('category').value=c; quickCategories(); }; box.append(b);
   });
@@ -137,7 +137,7 @@ function drawCalendar() {
   const items=entries.filter(e=>e.date===selectedDay);
   if(!items.length) list.append(node('p','muted','当天暂无账单'));
   items.forEach(e=>{
-    const b=node('button','entry'); b.append(node('span','badge',icons[e.category]),node('span','details',e.category+(e.note?' · '+e.note:'')),
+    const b=node('button','entry'); b.append(categoryBadge(e.category),node('span','details',e.category+(e.note?' · '+e.note:'')),
       node('span','value',(e.type==='income'?'+':'−')+money(e.cents)));
     b.onclick=()=>openEditor(e); list.append(b);
   });

@@ -4,7 +4,11 @@ const categories = {
   expense: ['餐饮','交通','购物','住房','生活','医疗','娱乐','其他'],
   income: ['工资','奖金','理财','红包','其他']
 };
-const icons = {'餐饮':'🍜','交通':'🚇','购物':'🛍️','住房':'🏠','生活':'🧺','医疗':'💊','娱乐':'🎮','工资':'💼','奖金':'🎁','理财':'📈','红包':'🧧','其他':'📝'};
+const icons = {'餐饮':'food','交通':'transit','购物':'shopping','住房':'home','生活':'daily','医疗':'health','娱乐':'fun','工资':'work','奖金':'gift','理财':'invest','红包':'gift','其他':'note'};
+function categoryBadge(category) {
+  const badge=node('span','badge cat-'+(icons[category]||'note'));
+  badge.append(uiIcon(icons[category]||'note')); return badge;
+}
 function localDate(d = new Date()) {
   return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 }
@@ -47,7 +51,7 @@ function render() {
   if (!filtered.length) list.append(node('div','empty','暂无账单，点击下方 ＋ 记一笔'));
   for (const e of filtered) {
     const row = node('button','entry'); row.type = 'button';
-    row.append(node('span','badge',icons[e.category] || '📝'));
+    row.append(categoryBadge(e.category));
     const detail = node('span','details');
     detail.append(node('strong','',e.category),node('small','',e.date + (e.note ? ' · ' + e.note : '')));
     row.append(detail,node('span','value ' + (e.type === 'income' ? 'positive' : ''),(e.type === 'income' ? '+' : '−') + money(e.cents)));

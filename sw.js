@@ -1,5 +1,5 @@
-const cacheName = 'xiaozhangben-shell-v2';
-const files = ['./','./index.html','./style.css','./app.js','./features.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const cacheName = 'xiaozhangben-shell-v3';
+const files = ['./','./index.html','./style.css','./icons.js','./app.js','./features.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files.map(path=>new Request(path,{cache:'reload'})))).then(() => self.skipWaiting()));
 });
