@@ -1,10 +1,28 @@
 const $ = id => document.getElementById(id);
 const key = 'xiaozhangben.v1';
-const categories = {
-  expense: ['餐饮','交通','购物','住房','生活','医疗','娱乐','其他'],
-  income: ['工资','奖金','理财','红包','其他']
+const categoryGroups = {
+  expense:[
+    ['餐饮美食',['餐饮美食','咖啡饮品','零食水果','买菜生鲜']],
+    ['交通出行',['公共交通','打车出行','自驾油费','停车过路','旅行住宿']],
+    ['生活居家',['购物服饰','数码电器','日用家居','住房租金','水电燃气','通讯网络']],
+    ['健康与成长',['医疗健康','学习教育','娱乐影音','宠物养护']],
+    ['其他支出',['人情礼物','保险缴费','其他']]
+  ],
+  income:[['收入',['工资','奖金','理财收益','红包','兼职收入','退款报销','其他']]]
 };
-const icons = {'餐饮':'food','交通':'transit','购物':'shopping','住房':'home','生活':'daily','医疗':'health','娱乐':'fun','工资':'work','奖金':'gift','理财':'invest','红包':'redpacket','其他':'note'};
+const legacyCategories={expense:['餐饮','交通','购物','住房','生活','医疗','娱乐'],income:['理财']};
+const categories=Object.fromEntries(['expense','income'].map(t=>[t,
+  [...new Set([...categoryGroups[t].flatMap(g=>g[1]),...legacyCategories[t]])]]));
+const icons = {
+  '餐饮美食':'food','咖啡饮品':'coffee','零食水果':'food','买菜生鲜':'daily',
+  '公共交通':'transit','打车出行':'taxi','自驾油费':'taxi','停车过路':'transit','旅行住宿':'plane',
+  '购物服饰':'shopping','数码电器':'phone','日用家居':'daily','住房租金':'home',
+  '水电燃气':'home','通讯网络':'phone','医疗健康':'health','学习教育':'school',
+  '娱乐影音':'fun','宠物养护':'pet','人情礼物':'gift','保险缴费':'backup',
+  '餐饮':'food','交通':'transit','购物':'shopping','住房':'home','生活':'daily',
+  '医疗':'health','娱乐':'fun','工资':'work','奖金':'gift','理财':'invest',
+  '理财收益':'invest','红包':'redpacket','兼职收入':'work','退款报销':'transfer','其他':'note'
+};
 function categoryBadge(category) {
   const badge=node('span','badge cat-'+(icons[category]||'note'));
   badge.append(uiIcon(icons[category]||'note')); return badge;
@@ -85,7 +103,33 @@ function setType(t, selected) {
   $('category').replaceChildren();
   for (const c of categories[t]) { const opt = node('option','',c); opt.value = c; $('category').append(opt); }
   if (selected) $('category').value = selected;
+  syncCategoryPicker();
 }
+function syncCategoryPicker() {
+  const button=$('categoryPicker'); if(!button) return;
+  button.replaceChildren(categoryBadge($('category').value),node('span','pickerName',$('category').value||'选择分类'),uiIcon('right'));
+}
+function drawCategoryChoices() {
+  const box=$('categoryChoices'), query=$('categorySearch').value.trim().toLowerCase();
+  box.replaceChildren(); let count=0;
+  const groups=categoryGroups[type].map(([label,items])=>[label,[...items]]);
+  const selected=$('category').value;
+  if(legacyCategories[type].includes(selected)) groups.push(['原账单分类',[selected]]);
+  for(const [label,items] of groups) {
+    const matches=items.filter(c=>c.toLowerCase().includes(query)); if(!matches.length) continue;
+    box.append(node('h3','choiceGroup',label));
+    for(const c of matches) {
+      count++; const b=node('button','choiceRow'); b.type='button';
+      b.setAttribute('aria-pressed',String(c===selected));
+      b.append(categoryBadge(c),node('span','pickerName',c),node('span','choiceMark',c===selected?'●':'○'));
+      b.onclick=()=>{$('category').value=c; syncCategoryPicker(); $('categoryDialog').close();};
+      box.append(b);
+    }
+  }
+  if(!count) box.append(node('p','muted','没有找到匹配的分类'));
+}
+$('categoryPicker').onclick=()=>{$('categorySearch').value='';drawCategoryChoices();$('categoryDialog').showModal();};
+$('categorySearch').oninput=drawCategoryChoices;
 function openEditor(e = null) {
   editing = e ? e.id : null;
   $('entryForm').reset(); $('editTitle').textContent = e ? '编辑账单' : '记一笔';
@@ -152,5 +196,5 @@ $('importFile').onchange = async event => {
 };
 render();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  window.addEventListener('load',() => navigator.serviceWorker.register('./sw.js?v=6').catch(() => {}));
+  window.addEventListener('load',() => navigator.serviceWorker.register('./sw.js?v=7').catch(() => {}));
 }

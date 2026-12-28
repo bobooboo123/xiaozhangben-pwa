@@ -37,17 +37,7 @@ function optionList(id, includeNone, selected) {
   if (selected !== undefined) el.value=selected;
 }
 function quickCategories() {
-  const box=$('quickCategories'); box.replaceChildren();
-  const recent=entries.filter(e => e.type === type).slice(-30).reverse();
-  const counts=new Map();
-  recent.forEach(e => counts.set(e.category,(counts.get(e.category)||0)+1));
-  const choices=[...new Set([...counts.keys(),...categories[type]])].sort((a,b)=>(counts.get(b)||0)-(counts.get(a)||0)).slice(0,4);
-  choices.forEach(c => {
-    const b=node('button','chip',c); b.type='button';
-    b.prepend(uiIcon(icons[c]||'note'));
-    b.classList.toggle('chosen',$('category').value === c);
-    b.onclick=() => { $('category').value=c; quickCategories(); }; box.append(b);
-  });
+  syncCategoryPicker();
 }
 const originalSetType=setType, originalOpenEditor=openEditor;
 setType = function(t,selected) { originalSetType(t,selected); quickCategories(); };
@@ -129,8 +119,16 @@ function drawCalendar() {
   for(let i=0;i<first;i++) grid.append(node('span',''));
   for(let d=1;d<=count;d++) {
     const date=month+'-'+String(d).padStart(2,'0'), daily=entries.filter(e=>e.date===date && e.type==='expense').reduce((s,e)=>s+e.cents,0);
-    const b=node('button','day'+(date===selectedDay?' chosen':'')); b.append(node('span','',String(d)));
-    if(daily) b.append(node('small','', '¥'+(daily/100).toLocaleString('zh-CN',{maximumFractionDigits:0})));
+    const level=daily===0?0:daily<3000?1:daily<7000?2:daily<12000?3:4;
+    const b=node('button','day level'+level+(date===selectedDay?' chosen':'')); b.type='button';
+    b.setAttribute('aria-pressed',String(date===selectedDay));
+    b.setAttribute('aria-label',date+'，支出 '+money(daily));
+    b.append(node('span','dayNumber',String(d)));
+    if(daily) {
+      const amount=daily/100, short=amount>=10000 ? (amount/10000).toFixed(1)+'万' :
+        amount>=1000 ? (amount/1000).toFixed(1)+'k' : amount.toLocaleString('zh-CN',{maximumFractionDigits:1});
+      b.append(node('small','dayAmount','¥'+short));
+    }
     b.onclick=()=>{selectedDay=date; drawCalendar();}; grid.append(b);
   }
   $('dayLabel').textContent=selectedDay+' 的账单';

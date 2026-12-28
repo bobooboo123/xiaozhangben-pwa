@@ -126,3 +126,42 @@ nav .illustrationIcon{width:29px;height:29px}
 .fieldTitle .illustrationIcon,.iconAction .illustrationIcon,.chip .illustrationIcon{width:22px;height:22px}
 .emptyIcon .illustrationIcon{width:34px;height:34px}
 .fortuneMascot{width:clamp(82px,27vw,125px);height:auto;flex-shrink:0;object-fit:contain}
+.categoryField{margin:12px 0}
+.categoryPicker,.choiceRow{display:flex;align-items:center;text-align:left;gap:9px;width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:7px 10px;margin-top:6px}
+.categoryPicker .badge,.choiceRow .badge{width:36px;height:36px;border-radius:12px;background:#edf0ff}
+.categoryPicker .illustrationIcon,.choiceRow .illustrationIcon{width:34px;height:34px}
+.categoryPicker>.uiIcon{width:16px;height:16px;color:var(--muted)}
+.pickerName{flex:1;min-width:0}
+#categorySearch{width:100%;font-size:16px;background:#f6f7fd}
+.categoryChoices{max-height:55vh;max-height:55dvh;overflow:auto;overscroll-behavior:contain;margin-top:10px;padding-right:2px}
+.choiceGroup{font-size:13px;color:var(--muted);margin:14px 3px 5px;font-weight:600}
+.choiceRow{margin-top:5px;min-height:48px}
+.choiceRow[aria-pressed=true]{background:#edf0ff;border-color:#a4acee;color:var(--accent-dark)}
+.choiceMark{color:#717bd0;font-size:15px}
+#calendarGrid{align-items:stretch}
+.day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:45px;padding:3px 1px;border:1px solid transparent;line-height:1}
+.dayNumber,.dayAmount,.balance,.totals strong,.value{font-family:ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums lining-nums}
+.dayNumber{font-size:15px;font-weight:650;line-height:1.12}
+.dayAmount{display:block;max-width:100%;font-size:10px;font-weight:650;line-height:1.2;border-radius:7px;padding:2px 3px;white-space:nowrap}
+.day.level0{background:#f0f1f7;color:#737a95}
+.day.level1{background:#e0f3eb;color:#30745d}.level1 .dayAmount{background:#c6e9d9}
+.day.level2{background:#e0ebff;color:#3564a8}.level2 .dayAmount{background:#c9dcfa}
+.day.level3{background:#fff0cc;color:#895b17}.level3 .dayAmount{background:#f6dfa5}
+.day.level4{background:#ece4ff;color:#624da2}.level4 .dayAmount{background:#d8cafa}
+.day.chosen{border:2px solid #7065c9;padding:2px 0;box-shadow:0 0 0 1px #7065c92b}
+@media(max-width:430px) and (orientation:portrait){
+  main{padding:calc(16px + env(safe-area-inset-top)) 16px calc(108px + env(safe-area-inset-bottom))}
+  header{margin-bottom:17px}.brand{gap:9px}h1{font-size:24px}
+  .logo{width:44px;height:44px;border-radius:15px}.logo .illustrationIcon{width:41px;height:41px}
+  .summary{padding:14px 16px 16px;border-radius:23px}
+  .heroRow{min-height:91px}.fortuneMascot{width:88px}
+  .balance{font-size:clamp(25px,7.1vw,32px)}
+  .totals{padding-top:10px;gap:12px}.totals strong{font-size:17px}
+  .panel,.records{margin-top:16px}.card{padding:14px;border-radius:19px}
+  .headingBadge,.headingBadge .illustrationIcon{width:38px;height:38px}
+  #calendarGrid{gap:4px;margin:12px 0}
+  .entry{padding:9px;gap:8px}.badge{width:41px;height:41px}.badge .illustrationIcon{width:37px;height:37px}
+  nav{padding:6px 8px;bottom:calc(8px + env(safe-area-inset-bottom))}
+  nav button:not(.add){min-width:44px;padding:5px 3px}nav .illustrationIcon{width:25px;height:25px}
+  .add{width:46px;height:46px;border-radius:17px}
+}

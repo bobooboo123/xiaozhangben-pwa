@@ -41,7 +41,8 @@ const illustratedIcons={
   shopping:'shopping',home:'home',daily:'daily',health:'health',fun:'fun',work:'work',
   gift:'gift',redpacket:'redpacket',invest:'invest',note:'note',budget:'budget',records:'note',
   pie:'coins',trend:'piggy',accounts:'fortune',coin:'coin',tag:'tag',date:'calendar',
-  memo:'note',backup:'backup',download:'backup',upload:'backup',transfer:'transfer'
+  memo:'note',backup:'backup',download:'backup',upload:'backup',transfer:'transfer',
+  coffee:'coffee',taxi:'taxi',school:'school',pet:'pet',plane:'plane',phone:'phone'
 };
 function uiIcon(name) {
   if(illustratedIcons[name]) {
@@ -61,7 +62,7 @@ const headingIcons=[
   ['#stats h2:first-child','pie'],['#stats h2:last-of-type','trend'],
   ['#calendarPanel h2','date'],['#accountsPanel h2','accounts'],
   ['#editor h2','ledger'],['#backup h2','backup'],['#budgetDialog h2','budget'],
-  ['#accountDialog h2','accounts'],['#transferDialog h2','transfer']
+  ['#accountDialog h2','accounts'],['#transferDialog h2','transfer'],['#categoryDialog h2','tag']
 ];
 for(const [selector,name] of headingIcons) {
   document.querySelectorAll(selector).forEach(heading=>{

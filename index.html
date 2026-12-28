@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="小账本">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <title>小账本</title>
 </head>
 <body>
@@ -48,13 +48,20 @@
 <dialog id="editor"><form id="entryForm"><div class="dialoghead"><h2><span id="editTitle">记一笔</span></h2><button type="button" class="close" data-close="editor">×</button></div>
   <div class="switch"><button type="button" id="typeExpense">支出</button><button type="button" id="typeIncome">收入</button></div>
   <label>金额<input id="amount" inputmode="decimal" type="number" step="0.01" min="0.01" max="999999999" required placeholder="0.00"></label>
-  <div id="quickCategories" class="quick"></div>
-  <label>分类<select id="category" required></select></label>
+  <div class="categoryField">
+    <div class="fieldTitle"><i data-icon="tag"></i>分类</div>
+    <button id="categoryPicker" class="categoryPicker" type="button" aria-haspopup="dialog"></button>
+    <select id="category" hidden></select>
+  </div>
   <label>账户<select id="entryAccount"></select></label>
   <label>日期<input id="date" type="date" required></label>
   <label>备注<input id="note" maxlength="100" placeholder="选填"></label>
   <button class="primary" type="submit">保存</button><button id="delete" type="button" class="danger" hidden>删除这笔账单</button>
 </form></dialog>
+<dialog id="categoryDialog"><div class="dialoghead"><h2>选择分类</h2><button class="close" data-close="categoryDialog" aria-label="关闭">×</button></div>
+  <input id="categorySearch" type="search" placeholder="搜索分类" aria-label="搜索分类">
+  <div id="categoryChoices" class="categoryChoices"></div>
+</dialog>
 <dialog id="backup"><div class="dialoghead"><h2>备份与设置</h2><button class="close" data-close="backup">×</button></div>
 <p>账单保存在当前设备和浏览器中。清除网站数据或更换设备可能导致丢失，请定期备份。</p>
 <button id="exportJson" class="primary">导出备份</button><button id="exportCsv" class="secondary">导出 CSV 表格</button>
@@ -63,7 +70,7 @@
 <dialog id="budgetDialog"><form id="budgetForm"><div class="dialoghead"><h2>设置月度预算</h2><button type="button" class="close" data-close="budgetDialog">×</button></div><p id="budgetMonth"></p><label>预算金额（元）<input id="budgetAmount" type="number" inputmode="decimal" min="0" max="999999999" step="0.01" required></label><p>设为 0 可取消该月预算。</p><button class="primary">保存预算</button></form></dialog>
 <dialog id="accountDialog"><div class="dialoghead"><h2>管理账户</h2><button class="close" data-close="accountDialog">×</button></div><div id="accountManageList"></div><form id="accountForm"><label>账户名称<input id="accountName" maxlength="20" required placeholder="例如 储蓄卡"></label><label>初始余额（元）<input id="accountOpening" type="number" inputmode="decimal" step="0.01" required value="0"></label><button id="accountSave" class="primary">添加账户</button></form><p>初始余额加上所有关联账单及转账，得到当前余额。</p></dialog>
 <dialog id="transferDialog"><form id="transferForm"><div class="dialoghead"><h2>账户间转账</h2><button type="button" class="close" data-close="transferDialog">×</button></div><label>转出账户<select id="fromAccount" required></select></label><label>转入账户<select id="toAccount" required></select></label><label>金额（元）<input id="transferAmount" type="number" inputmode="decimal" min="0.01" max="999999999" step="0.01" required></label><label>日期<input id="transferDate" type="date" required></label><button class="primary">记录转账</button></form><div id="transferList"></div></dialog>
-<script src="icons.js?v=6"></script>
-<script src="app.js?v=6"></script>
-<script src="features.js?v=6"></script>
+<script src="icons.js?v=7"></script>
+<script src="app.js?v=7"></script>
+<script src="features.js?v=7"></script>
 </body></html>
