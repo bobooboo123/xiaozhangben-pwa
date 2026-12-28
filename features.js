@@ -44,6 +44,7 @@ function quickCategories() {
   const choices=[...new Set([...counts.keys(),...categories[type]])].sort((a,b)=>(counts.get(b)||0)-(counts.get(a)||0)).slice(0,4);
   choices.forEach(c => {
     const b=node('button','chip',c); b.type='button';
+    b.prepend(uiIcon(icons[c]||'note'));
     b.classList.toggle('chosen',$('category').value === c);
     b.onclick=() => { $('category').value=c; quickCategories(); }; box.append(b);
   });

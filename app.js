@@ -48,7 +48,10 @@ function render() {
   const list = $('list'); list.replaceChildren();
   const filtered = current.filter(e => $('filter').value === 'all' || e.type === $('filter').value)
     .sort((a,b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
-  if (!filtered.length) list.append(node('div','empty','暂无账单，点击下方 ＋ 记一笔'));
+  if (!filtered.length) {
+    const empty=node('div','empty'), badge=node('span','emptyIcon');
+    badge.append(uiIcon('records')); empty.append(badge,node('span','','暂无账单，点击下方 ＋ 记一笔')); list.append(empty);
+  }
   for (const e of filtered) {
     const row = node('button','entry'); row.type = 'button';
     row.append(categoryBadge(e.category));

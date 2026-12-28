@@ -96,3 +96,21 @@ dialog p,.muted{color:var(--muted);font-size:14px;line-height:1.6}
 #accountDialog p{margin-top:12px}
 [hidden]{display:none!important}
 @media(min-width:600px){main{padding-top:36px}.heroRow{min-height:135px}}
+.iconAccent{fill:#efc76e;stroke:none}
+.iconHeading{display:flex;align-items:center;gap:9px}
+.headingBadge{width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:#e5e8ff;color:#6266ba;flex-shrink:0}
+.headingBadge .uiIcon{width:21px;height:21px}
+.ill-budget{background:#fff0cc;color:#936a24}.ill-records,.ill-ledger{background:#e7e4ff;color:#6254ad}
+.ill-pie{background:#d6ebff;color:#426cb3}.ill-trend{background:#d4f0e5;color:#347961}
+.ill-date{background:#e5e8ff;color:#555fb9}.ill-accounts,.ill-transfer{background:#d5eef1;color:#367681}
+.ill-backup{background:#e8e4ff;color:#6254ad}
+.fieldTitle{display:flex;align-items:center;gap:7px;color:var(--ink);font-weight:550}
+.fieldTitle .uiIcon,.iconAction .uiIcon{width:17px;height:17px;color:var(--accent-dark)}
+.iconAction{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.primary.iconAction,.secondary.iconAction{display:flex}
+.primary.iconAction .uiIcon{color:inherit}
+.chip{display:inline-flex;align-items:center;gap:4px}
+.chip .uiIcon{width:16px;height:16px}
+.close .uiIcon{width:17px;height:17px;margin:auto}
+.emptyIcon{width:38px;height:38px;display:grid;place-items:center;margin:0 auto 9px;border-radius:14px;background:#e7e4ff;color:#6254ad}
+.emptyIcon .uiIcon{width:23px;height:23px}
