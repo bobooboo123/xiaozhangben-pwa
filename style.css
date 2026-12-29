@@ -273,3 +273,6 @@ body:has(dialog[open]) .petWrap{display:none}
 #ocrProgress{width:100%;accent-color:var(--accent);margin:8px 0}
 #ocrText{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;font:inherit;font-size:13px}
 #ocrDialog details{margin:10px 0;color:var(--muted);font-size:14px}
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+input,select,textarea{font-size:16px}
+.petWrap{transform-origin:top left}

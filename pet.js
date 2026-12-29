@@ -12,8 +12,13 @@ try {
   if(p && Number.isFinite(p.x) && Number.isFinite(p.y)) petPosition=p;
 } catch {}
 function petBounds() {
-  const r=$('petBounds').getBoundingClientRect(), size=62;
-  return {left:r.left,top:r.top,right:Math.max(r.left,r.right-size),bottom:Math.max(r.top,r.bottom-size)};
+  const r=$('petBounds').getBoundingClientRect(), v=window.visualViewport;
+  const zoom=v && v.scale>1.01 ? v.scale : 1, size=62/zoom;
+  const left=zoom>1?Math.max(r.left,v.offsetLeft+4/zoom):r.left;
+  const top=zoom>1?Math.max(r.top,v.offsetTop+4/zoom):r.top;
+  const right=zoom>1?Math.min(r.right,v.offsetLeft+v.width-4/zoom):r.right;
+  const bottom=zoom>1?Math.min(r.bottom,v.offsetTop+v.height-88/zoom):r.bottom;
+  return {left,top,right:Math.max(left,right-size),bottom:Math.max(top,bottom-size)};
 }
 function clampPet(p,b) {
   return {x:Math.max(b.left,Math.min(b.right,p.x)),y:Math.max(b.top,Math.min(b.bottom,p.y))};
@@ -40,7 +45,9 @@ function pointOnPetEdge(s,b) {
 }
 function placePet(p) {
   petPosition=clampPet(p,petBounds());
-  Object.assign(petWrap.style,{left:petPosition.x+'px',top:petPosition.y+'px',right:'auto',bottom:'auto'});
+  const scale=window.visualViewport?.scale||1;
+  Object.assign(petWrap.style,{left:petPosition.x+'px',top:petPosition.y+'px',right:'auto',bottom:'auto',
+    transform:scale>1.01?'scale('+(1/scale)+')':'none'});
   petWrap.classList.toggle('bubbleBelow',petPosition.y<90);
   petWrap.classList.toggle('bubbleRight',petPosition.x<window.innerWidth/2);
 }
@@ -139,6 +146,13 @@ $('petEnabled').onchange=()=>{
   savePreferences(p); syncPet();
   if(!petWrap.hidden) {placePet(projectPet(petPosition,petBounds()));schedulePetWalk();}
 };
+$('resetPetPosition').onclick=()=>{
+  const p=getPreferences();p.petEnabled=true;
+  if(!savePreferences(p)) return;
+  syncPet(); const b=petBounds();
+  placePet({x:b.right,y:b.top+(b.bottom-b.top)*.55});savePetPosition();
+  $('status').textContent='精灵已移回右侧边缘。';
+};
 petButton.addEventListener('pointerdown',e=>{
   if(e.button!==0) return;
   stopPetMotion(); petBubble.hidden=true;
@@ -173,6 +187,14 @@ window.addEventListener('resize',()=>{
   if(!initialized || petWrap.hidden) return;
   stopPetMotion(); placePet(projectPet(petPosition,petBounds())); schedulePetWalk();
 });
+if(window.visualViewport) {
+  const keepPetVisible=()=>{
+    if(!initialized || petWrap.hidden || petDrag || document.querySelector('dialog[open]')) return;
+    stopPetMotion();placePet(projectPet(petPosition,petBounds()));schedulePetWalk();
+  };
+  window.visualViewport.addEventListener('resize',keepPetVisible);
+  window.visualViewport.addEventListener('scroll',keepPetVisible);
+}
 function pausePet() {
   stopPetMotion();
   if(initialized && !petDrag && petPosition) placePet(projectPet(petPosition,petBounds()));

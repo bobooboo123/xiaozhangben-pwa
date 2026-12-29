@@ -1,9 +1,9 @@
-const cacheName = 'xiaozhangben-shell-v15';
+const cacheName = 'xiaozhangben-shell-v16';
 const art = ['fortune','budget','piggy','coins','wallet','coin','calendar','backup','ledger','tag','transfer',
   'food','transit','shopping','home','daily','health','fun','work','gift','invest','redpacket','note',
   'coffee','taxi','school','pet','plane','phone'];
 const fontFiles = ['./fonts/text-0.woff2','./fonts/text-1.woff2','./fonts/text-10.woff2','./fonts/text-11.woff2','./fonts/text-12.woff2','./fonts/text-13.woff2','./fonts/text-14.woff2','./fonts/text-15.woff2','./fonts/text-16.woff2','./fonts/text-2.woff2','./fonts/text-3.woff2','./fonts/text-4.woff2','./fonts/text-5.woff2','./fonts/text-6.woff2','./fonts/text-7.woff2','./fonts/text-8.woff2','./fonts/text-9.woff2'];
-const files = ['./fonts.css?v=15',...fontFiles,'./','./index.html','./style.css?v=15','./icons.js?v=15','./app.js?v=15','./features.js?v=15','./insights.js?v=15','./excel.js?v=15','./pet.js?v=15','./enhancements.js?v=15','./ocr.js?v=15','./manifest.webmanifest','./icon-192.png','./icon-512.png',...art.map(n=>'./illustrations/'+n+'.png')];
+const files = ['./fonts.css?v=16',...fontFiles,'./','./index.html','./style.css?v=16','./icons.js?v=16','./app.js?v=16','./features.js?v=16','./insights.js?v=16','./excel.js?v=16','./pet.js?v=16','./enhancements.js?v=16','./ocr.js?v=16','./ocr-runtime.js?v=16','./manifest.webmanifest','./icon-192.png','./icon-512.png',...art.map(n=>'./illustrations/'+n+'.png')];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files.map(path=>new Request(path,{cache:'reload'})))).then(() => self.skipWaiting()));
 });
