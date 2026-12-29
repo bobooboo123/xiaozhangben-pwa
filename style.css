@@ -343,3 +343,14 @@ button.close{position:relative;display:grid;place-items:center;flex:0 0 44px;wid
 button.close .uiIcon{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:0;transform:translate(-50%,-50%)}
 .ocrRecovery{display:flex;gap:8px;flex-wrap:wrap}
 .ocrRecovery button{flex:1;min-width:110px}
+
+/* In the iOS Home Screen app, paint behind the translucent status bar. */
+html.ios-standalone{--status-start:#495493;--status-mid:#616bb0;background:var(--status-start)}
+html.ios-standalone[data-theme=mint]{--status-start:#28665d;--status-mid:#39796e}
+html.ios-standalone[data-theme=peach]{--status-start:#805239;--status-mid:#986448}
+html.ios-standalone[data-appearance=dark]{--status-start:#252c52;--status-mid:#343d68}
+html.ios-standalone body{min-height:100vh;min-height:100dvh}
+html.ios-standalone body::before{content:"";position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top, 0px) + 100px);z-index:1;pointer-events:none;background:linear-gradient(to bottom,var(--status-start) 0,var(--status-start) env(safe-area-inset-top, 0px),var(--status-mid) calc(env(safe-area-inset-top, 0px) + 43px),transparent 100%)}
+html.ios-standalone header{position:relative;z-index:2}
+html.ios-standalone header h1{color:#fff}
+html.ios-standalone main{padding-top:calc(env(safe-area-inset-top, 0px) + 6px)}
