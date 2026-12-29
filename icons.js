@@ -58,7 +58,7 @@ function uiIcon(name) {
 }
 // Give each screen and input its own small illustration.
 const headingIcons=[
-  ['#budgetCard h2','budget'],['.records h2','records'],
+  ['#budgetCard h2','budget'],['#categoryBudgetCard h2','tag'],['.records h2','records'],
   ['#stats h2:first-child','pie'],['#stats h2:last-of-type','trend'],
   ['#calendarPanel h2','date'],['#accountsPanel h2','accounts'],
   ['#editor h2','ledger'],['#backup h2','backup'],['#budgetDialog h2','budget'],

@@ -276,3 +276,45 @@ body:has(dialog[open]) .petWrap{display:none}
 html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 input,select,textarea{font-size:16px}
 .petWrap{transform-origin:top left}
+
+/* Shared alignment and spacing for the ledger and its controls. */
+.budgetGroup:not(:has(> .budgetSection:not([hidden]))){display:none}
+.budgetSection + .budgetSection:not([hidden]){border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.budgetSection .sectionhead{margin-bottom:4px;min-height:44px}
+.budgetSection .iconHeading{min-width:0;line-height:1.25}
+.budgetSection .textbtn{min-height:40px;min-width:54px;justify-content:center}
+.budgetSection .textbtn .uiIcon{display:none}
+.budgetSection #categoryBudgetDisplay{margin-top:4px}
+.month{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;justify-items:center;gap:4px}
+.month strong{text-align:center;line-height:1.3}
+.month button{width:44px;height:44px;background:transparent}
+.month button .uiIcon{padding:8px;box-sizing:content-box;background:#ffffff80;border-radius:12px}
+.recordsTools{display:flex;align-items:stretch;gap:8px;margin-bottom:10px}
+.ocrEntry{display:flex;align-items:center;justify-content:center;gap:5px;flex-shrink:0;min-height:44px;padding:0 10px;border-radius:13px;background:var(--soft);color:var(--accent-dark);font-size:14px;font-weight:600}
+.ocrEntry svg{width:19px;height:19px;flex-shrink:0}
+.recordsTools #searchAll{flex:1;width:0;min-width:0;margin:0;min-height:44px}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));justify-items:center;align-items:center}
+nav button:not(.add){width:100%;max-width:78px;min-width:0;align-content:center;justify-items:center}
+nav .add{justify-self:center}
+/* Keep the companion below the header and above the navigation. */
+.petBounds{top:calc(90px + env(safe-area-inset-top))}
+@media(max-width:430px) and (orientation:portrait){
+  main{padding:calc(14px + env(safe-area-inset-top)) 14px calc(116px + env(safe-area-inset-bottom))}
+  header{margin-bottom:12px}
+  .brand{gap:8px;align-items:center}
+  .logo{width:42px;height:42px}.logo .illustrationIcon{width:38px;height:38px}
+  h1{font-size:23px;line-height:1.25}h2{font-size:17px;line-height:1.3}
+  .summary{padding:10px 14px 13px;border-radius:21px}
+  .heroRow{min-height:78px;gap:6px}
+  .fortuneMascot{width:76px}
+  .balance{font-size:clamp(24px,6.8vw,30px);margin-top:4px}
+  .totals{padding-top:8px;gap:12px}.totals strong{font-size:17px;margin-top:3px}
+  .panel,.records{margin-top:14px}.card{padding:11px 13px;border-radius:18px}
+  .budgetSection .headingBadge,.budgetSection .headingBadge .illustrationIcon{width:36px;height:36px}
+  .sectionhead{margin-bottom:8px;align-items:center}
+  .records .headingBadge,.records .headingBadge .illustrationIcon{width:36px;height:36px}
+  nav{padding:5px 7px;bottom:calc(8px + env(safe-area-inset-bottom));border-radius:21px}
+  nav button:not(.add){min-height:44px;padding:3px 2px;gap:2px}
+  nav .illustrationIcon{width:24px;height:24px}
+  .add{width:44px;height:44px;border-radius:16px}
+}
