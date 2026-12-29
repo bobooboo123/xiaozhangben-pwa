@@ -1,5 +1,5 @@
 :root{
-  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-family:"Ledger Digits","Ledger Text",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
   color:#303657;background:#f3f5fc;font-size:16px;
   --ink:#303657;--muted:#747b98;--accent:#626bd1;--accent-dark:#4854b4;
   --line:#e4e7f4;--surface:#fff;--soft:#edf0ff;
@@ -140,7 +140,7 @@ nav .illustrationIcon{width:29px;height:29px}
 .choiceMark{color:#717bd0;font-size:15px}
 #calendarGrid{align-items:stretch}
 .day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:45px;padding:3px 1px;border:1px solid transparent;line-height:1}
-.dayNumber,.dayAmount,.balance,.totals strong,.value{font-family:ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums lining-nums}
+.dayNumber,.dayAmount,.balance,.totals strong,.value{font-family:"Ledger Digits","Ledger Text",-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums lining-nums}
 .dayNumber{font-size:15px;font-weight:650;line-height:1.12}
 .dayAmount{display:block;max-width:100%;font-size:10px;font-weight:650;line-height:1.2;border-radius:7px;padding:2px 3px;white-space:nowrap}
 .day.level0{background:#f0f1f7;color:#737a95}

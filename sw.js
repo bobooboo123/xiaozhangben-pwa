@@ -1,8 +1,9 @@
-const cacheName = 'xiaozhangben-shell-v8';
+const cacheName = 'xiaozhangben-shell-v9';
 const art = ['fortune','budget','piggy','coins','wallet','coin','calendar','backup','ledger','tag','transfer',
   'food','transit','shopping','home','daily','health','fun','work','gift','invest','redpacket','note',
   'coffee','taxi','school','pet','plane','phone'];
-const files = ['./','./index.html','./style.css?v=8','./icons.js?v=8','./app.js?v=8','./features.js?v=8','./insights.js?v=8','./excel.js?v=8','./manifest.webmanifest','./icon-192.png','./icon-512.png',...art.map(n=>'./illustrations/'+n+'.png')];
+const fontFiles = ['./fonts/digits.woff2','./fonts/text-0.woff2','./fonts/text-1.woff2','./fonts/text-10.woff2','./fonts/text-11.woff2','./fonts/text-12.woff2','./fonts/text-13.woff2','./fonts/text-14.woff2','./fonts/text-15.woff2','./fonts/text-16.woff2','./fonts/text-2.woff2','./fonts/text-3.woff2','./fonts/text-4.woff2','./fonts/text-5.woff2','./fonts/text-6.woff2','./fonts/text-7.woff2','./fonts/text-8.woff2','./fonts/text-9.woff2'];
+const files = ['./fonts.css?v=9',...fontFiles,'./','./index.html','./style.css?v=9','./icons.js?v=9','./app.js?v=9','./features.js?v=9','./insights.js?v=9','./excel.js?v=9','./manifest.webmanifest','./icon-192.png','./icon-512.png',...art.map(n=>'./illustrations/'+n+'.png')];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files.map(path=>new Request(path,{cache:'reload'})))).then(() => self.skipWaiting()));
 });
