@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="金库">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="fonts.css?v=19">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="fonts.css?v=20">
+<link rel="stylesheet" href="style.css?v=20">
 <title>金库</title>
 </head>
 <body>
@@ -83,7 +83,7 @@
 <button id="repeatsOpen" class="secondary">管理定期账单</button>
 <button id="snapshotsOpen" class="secondary">数据保护与本地恢复</button>
 <label class="import">恢复备份<input id="importFile" type="file" accept=".json,application/json"></label>
-<p id="status" role="status"></p><p class="appVersion">金库 · v19</p></dialog>
+<p id="status" role="status"></p><p class="appVersion">金库 · v20</p></dialog>
 <dialog id="customDialog"><div class="dialoghead"><h2>自定义分类</h2><button class="close" data-close="customDialog" aria-label="关闭">×</button></div>
 <form id="customForm"><label>类型<select id="customType"><option value="expense">支出</option><option value="income">收入</option></select></label>
 <label>名称<input id="customName" maxlength="12" required placeholder="例如 咖啡豆"></label>
@@ -99,6 +99,7 @@
 <label>选择截图<input id="ocrFile" type="file" accept="image/*"></label>
 <img id="ocrPreview" class="ocrPreview" alt="所选截图预览" hidden>
 <p id="ocrStatus" role="status" aria-live="polite"></p><progress id="ocrProgress" max="1" value="0" hidden></progress>
+<div class="ocrRecovery"><button id="ocrTryAgain" class="secondary" type="button" hidden>重新识别</button><button id="ocrManual" class="secondary" type="button">手动记账</button></div>
 <div id="ocrReview" hidden><label>识别到的金额<select id="ocrAmount"></select></label>
 <label>商家或备注<input id="ocrMerchant" maxlength="100"></label>
 <div class="rangeFields"><label>日期<input id="ocrDate" type="date"></label><label>时间<input id="ocrTime" type="time"></label></div>
@@ -143,13 +144,13 @@
     </svg>
   </button>
 </div>
-<script src="icons.js?v=19"></script>
-<script src="app.js?v=19"></script>
-<script src="features.js?v=19"></script>
-<script src="insights.js?v=19"></script>
-<script src="excel.js?v=19"></script>
-<script src="pet.js?v=19"></script>
-<script src="enhancements.js?v=19"></script>
-<script src="ocr.js?v=19"></script>
-<script src="ocr-runtime.js?v=19"></script>
+<script src="icons.js?v=20"></script>
+<script src="app.js?v=20"></script>
+<script src="features.js?v=20"></script>
+<script src="insights.js?v=20"></script>
+<script src="excel.js?v=20"></script>
+<script src="pet.js?v=20"></script>
+<script src="enhancements.js?v=20"></script>
+<script src="ocr.js?v=20"></script>
+<script src="ocr-runtime.js?v=20"></script>
 </body></html>

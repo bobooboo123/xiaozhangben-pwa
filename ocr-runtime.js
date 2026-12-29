@@ -1,7 +1,17 @@
-// Warm the local recognition engine while the screenshot picker is open.
+// Start recognition after the image picker closes, including on iOS.
 const ocrBase=new URL('./ocr/',location.href).href;
 let ocrWorker=null,ocrPromise=null,ocrScript=null,ocrSession=0,ocrPreviewUrl='',ocrReady=null;
 let ocrFileObject=null,ocrBusy=false;
+function ocrTimeout(promise,ms) {
+  let timer;
+  return Promise.race([promise,new Promise((_,reject)=>{
+    timer=setTimeout(()=>reject(Error('识别超时')),ms);
+  })]).finally(()=>clearTimeout(timer));
+}
+function isAppleMobile() {
+  return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+}
 function supportsOcrSimd() {
   try {
     const probe=Uint8Array.from([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,22,1,20,0,253,12,...Array(16).fill(0),11]);
@@ -25,23 +35,44 @@ function loadOcrLibrary() {
 function prepareOcr(session) {
   if(ocrPromise) return ocrPromise;
   const promise=(async()=>{
-    const lib=await loadOcrLibrary();
+    let lib;
+    try {lib=await ocrTimeout(loadOcrLibrary(),30000);}
+    catch(err) {ocrScript=null;throw err;}
     if(session!==ocrSession) throw Error('已关闭');
-    const core=supportsOcrSimd()?'tesseract-core-simd-lstm.js':'tesseract-core-lstm.js';
-    const worker=await lib.createWorker('chi_sim',1,{
-      workerPath:ocrBase+'worker.min.js',corePath:ocrBase+core,
-      langPath:ocrBase.replace(/\/$/,''),workerBlobURL:false,cacheMethod:'none',
-      errorHandler:()=>{},
-      logger:m=>{
-        if(session!==ocrSession || !ocrBusy) return;
-        if(m.status==='recognizing text') {$('ocrStatus').textContent='正在识别文字…';$('ocrProgress').value=m.progress;}
-        else {$('ocrStatus').textContent='正在准备识别组件…';}
+    const cores=(!isAppleMobile() && supportsOcrSimd())
+      ? ['tesseract-core-simd-lstm.js','tesseract-core-lstm.js'] : ['tesseract-core-lstm.js'];
+    let lastError;
+    for(const core of cores) {
+      let worker=null,abandoned=false;
+      try {
+        const creation=new Promise((resolve,reject)=>{
+          lib.createWorker('chi_sim',1,{
+            workerPath:ocrBase+'worker.min.js',corePath:ocrBase+core,
+            langPath:ocrBase.replace(/\/$/,''),workerBlobURL:false,cacheMethod:'none',
+            errorHandler:reject,
+            logger:m=>{
+              if(session!==ocrSession || !ocrBusy) return;
+              if(m.status==='recognizing text') {
+                $('ocrStatus').textContent='正在识别文字…';$('ocrProgress').value=m.progress;
+              }
+            }
+          }).then(w=>{
+            if(abandoned || session!==ocrSession) {Promise.resolve(w.terminate()).catch(()=>{});reject(Error('已关闭'));}
+            else resolve(w);
+          },reject);
+        });
+        worker=await ocrTimeout(creation,cores.length>1 && core===cores[0]?25000:60000);
+        if(session!==ocrSession) throw Error('已关闭');
+        await ocrTimeout(worker.setParameters({tessedit_do_invert:'0'}),10000);
+        if(session!==ocrSession) throw Error('已关闭');
+        ocrWorker=worker;return worker;
+      } catch(err) {
+        abandoned=true;lastError=err;
+        if(worker) await Promise.resolve(worker.terminate()).catch(()=>{});
+        if(session!==ocrSession) throw err;
       }
-    });
-    if(session!==ocrSession) {await worker.terminate();throw Error('已关闭');}
-    await worker.setParameters({tessedit_do_invert:'0'});
-    if(session!==ocrSession) {await worker.terminate();throw Error('已关闭');}
-    ocrWorker=worker;return worker;
+    }
+    throw lastError||Error('识别组件加载失败');
   })();
   ocrPromise=promise;
   promise.catch(()=>{if(ocrPromise===promise) ocrPromise=null;});
@@ -77,14 +108,16 @@ function imageCanvas(url,detailed=false) {
 async function recognizeOcr(detailed=false) {
   if(!ocrFileObject || ocrBusy) return;
   const session=ocrSession;ocrBusy=true;
+  $('ocrTryAgain').hidden=true;
   $('ocrFile').disabled=true;$('ocrRetry').disabled=true;
   $('ocrStatus').textContent='正在准备截图…';$('ocrProgress').value=0;$('ocrProgress').hidden=false;
   try {
-    const [canvas,worker]=await Promise.all([imageCanvas(ocrPreviewUrl,detailed),prepareOcr(session)]);
+    const [canvas,worker]=await Promise.all([ocrTimeout(imageCanvas(ocrPreviewUrl,detailed),20000),prepareOcr(session)]);
     if(session!==ocrSession) return;
     $('ocrStatus').textContent='正在识别文字…';
-    const result=await worker.recognize(canvas);
-    canvas.width=canvas.height=1;
+    let result;
+    try {result=await ocrTimeout(worker.recognize(canvas),90000);}
+    finally {canvas.width=canvas.height=1;}
     if(session!==ocrSession) return;
     const text=result.data.text||'',parsed=parseScreenshotText(text);ocrReady={text,parsed};
     $('ocrAmount').replaceChildren();
@@ -95,7 +128,12 @@ async function recognizeOcr(detailed=false) {
     $('ocrText').textContent=text;$('ocrReview').hidden=false;
     $('ocrStatus').textContent='请核对金额、日期和商家。'+(!parsed.date?' 未识别到日期，已填今天。':'');
   } catch(err) {
-    if(session===ocrSession) $('ocrStatus').textContent=err.message?.includes('图片')?'图片读取失败，请换一张截图。':'识别失败，请检查网络后重试，或手动记账。';
+    if(session===ocrSession) {
+      if(ocrWorker) {const w=ocrWorker;ocrWorker=null;Promise.resolve(w.terminate()).catch(()=>{});}
+      ocrPromise=null;
+      $('ocrStatus').textContent=err?.message?.includes('图片')?'图片读取失败，请换一张截图。':'识别未能完成。请检查网络后重试，或手动记账。';
+      $('ocrTryAgain').hidden=false;
+    }
   } finally {
     if(session===ocrSession) {
       ocrBusy=false;$('ocrFile').disabled=false;$('ocrRetry').disabled=false;$('ocrProgress').hidden=true;
@@ -104,13 +142,8 @@ async function recognizeOcr(detailed=false) {
 }
 $('screenshotOpen').onclick=()=>{
   closeOcr();$('ocrDialog').showModal();
-  const session=ocrSession;
-  $('ocrStatus').textContent='正在提前准备识别组件…';
-  prepareOcr(session).then(()=>{
-    if(session===ocrSession && !ocrBusy) $('ocrStatus').textContent='识别组件已准备好，请选择截图。';
-  }).catch(()=>{
-    if(session===ocrSession && !ocrBusy) $('ocrStatus').textContent='组件尚未加载，请联网后选择截图重试。';
-  });
+  $('ocrTryAgain').hidden=true;
+  $('ocrStatus').textContent='请选择截图。首次识别需要联网加载组件。';
 };
 $('ocrDialog').addEventListener('close',closeOcr);
 $('ocrFile').onchange=e=>{
@@ -122,6 +155,8 @@ $('ocrFile').onchange=e=>{
   recognizeOcr();
 };
 $('ocrRetry').onclick=()=>recognizeOcr(true);
+$('ocrTryAgain').onclick=()=>recognizeOcr();
+$('ocrManual').onclick=()=>{$('ocrDialog').close();openEditor();};
 $('ocrUse').onclick=()=>{
   if(!ocrReady) return;
   const data={amount:$('ocrAmount').value,merchant:$('ocrMerchant').value.trim(),date:$('ocrDate').value,

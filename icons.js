@@ -87,6 +87,6 @@ for(const [id,name] of Object.entries({exportJson:'download',exportCsv:'records'
   if(button){button.classList.add('iconAction');button.prepend(uiIcon(name));}
 }
 document.querySelectorAll('[data-close]').forEach(button=>{
-  button.setAttribute('aria-label','关闭'); button.replaceChildren(uiIcon('close'));
+  button.type='button';button.setAttribute('aria-label','关闭');button.replaceChildren(uiIcon('close'));
 });
 document.querySelectorAll('[data-icon]').forEach(el=>el.replaceChildren(uiIcon(el.dataset.icon)));
