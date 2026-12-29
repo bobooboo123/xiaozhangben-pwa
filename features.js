@@ -7,6 +7,7 @@ const defaults = () => ({budgets:{}, accounts:[
 function validPreferences(p) {
   return p && p.budgets && typeof p.budgets === 'object' && !Array.isArray(p.budgets)
     && (p.theme === undefined || ['lavender','mint','peach'].includes(p.theme))
+    && (p.petEnabled === undefined || typeof p.petEnabled === 'boolean')
     && Object.entries(p.budgets).every(([m,c]) => /^\d{4}-(0[1-9]|1[0-2])$/.test(m) && Number.isSafeInteger(c) && c >= 0)
     && Array.isArray(p.accounts) && p.accounts.length <= 100 && p.accounts.every(a =>
       a && typeof a.id === 'string' && typeof a.name === 'string' && a.name.length > 0 && a.name.length <= 20 && Number.isSafeInteger(a.opening))

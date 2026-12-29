@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="小账本">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="fonts.css?v=9">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="fonts.css?v=10">
+<link rel="stylesheet" href="style.css?v=10">
 <title>小账本</title>
 </head>
 <body>
@@ -68,14 +68,37 @@
 <button id="exportJson" class="primary">导出备份</button><button id="exportCsv" class="secondary">导出 CSV 表格</button>
 <button id="exportXlsx" class="secondary">导出 Excel 表格</button>
 <fieldset class="themeField"><legend>可爱主题</legend><div id="themeChoices"></div></fieldset>
+<label class="petSetting"><input id="petEnabled" type="checkbox"> 显示金币小精灵</label>
 <label class="import">恢复备份<input id="importFile" type="file" accept=".json,application/json"></label>
 <p id="status" role="status"></p></dialog>
 <dialog id="budgetDialog"><form id="budgetForm"><div class="dialoghead"><h2>设置月度预算</h2><button type="button" class="close" data-close="budgetDialog">×</button></div><p id="budgetMonth"></p><label>预算金额（元）<input id="budgetAmount" type="number" inputmode="decimal" min="0" max="999999999" step="0.01" required></label><p>设为 0 可取消该月预算。</p><button class="primary">保存预算</button></form></dialog>
 <dialog id="accountDialog"><div class="dialoghead"><h2>管理账户</h2><button class="close" data-close="accountDialog">×</button></div><div id="accountManageList"></div><form id="accountForm"><label>账户名称<input id="accountName" maxlength="20" required placeholder="例如 储蓄卡"></label><label>初始余额（元）<input id="accountOpening" type="number" inputmode="decimal" step="0.01" required value="0"></label><button id="accountSave" class="primary">添加账户</button></form><p>初始余额加上所有关联账单及转账，得到当前余额。</p></dialog>
 <dialog id="transferDialog"><form id="transferForm"><div class="dialoghead"><h2>账户间转账</h2><button type="button" class="close" data-close="transferDialog">×</button></div><label>转出账户<select id="fromAccount" required></select></label><label>转入账户<select id="toAccount" required></select></label><label>金额（元）<input id="transferAmount" type="number" inputmode="decimal" min="0.01" max="999999999" step="0.01" required></label><label>日期<input id="transferDate" type="date" required></label><button class="primary">记录转账</button></form><div id="transferList"></div></dialog>
-<script src="icons.js?v=9"></script>
-<script src="app.js?v=9"></script>
-<script src="features.js?v=9"></script>
-<script src="insights.js?v=9"></script>
-<script src="excel.js?v=9"></script>
+<div id="petWrap" class="petWrap" hidden>
+  <div id="petBubble" class="petBubble" role="status" hidden></div>
+  <button id="petButton" class="petButton" type="button" aria-label="摸摸金币小精灵，可拖动">
+    <svg class="petArt" viewBox="0 0 100 100" aria-hidden="true">
+      <defs><linearGradient id="petGold" x2=".8" y2="1"><stop stop-color="#fff3ad"/><stop offset=".55" stop-color="#ffd56d"/><stop offset="1" stop-color="#f2a84c"/></linearGradient></defs>
+      <ellipse cx="50" cy="91" rx="28" ry="5" fill="#51477d" opacity=".17"/>
+      <g class="petBody" stroke="#594778" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M28 52Q13 47 12 37m61 16q12 1 16-9" fill="none" stroke-width="5"/>
+        <path d="M39 78l-3 8q-6 4-10 0m34-8 4 8q6 4 10 0" fill="none" stroke-width="5"/>
+        <circle cx="50" cy="48" r="33" fill="url(#petGold)"/>
+        <circle cx="50" cy="48" r="27" fill="none" stroke="#da9847" stroke-width="2"/>
+        <path d="M29 37q3-8 11-11" fill="none" stroke="#fff7c9" stroke-width="4"/>
+        <g class="petEyes" fill="#594778" stroke="none"><ellipse cx="40" cy="48" rx="3" ry="4"/><ellipse cx="60" cy="48" rx="3" ry="4"/></g>
+        <ellipse cx="34" cy="56" rx="5" ry="3" fill="#ef9d89" stroke="none"/>
+        <ellipse cx="66" cy="56" rx="5" ry="3" fill="#ef9d89" stroke="none"/>
+        <path d="M45 55q5 7 10 0" fill="none" stroke-width="2.5"/>
+      </g>
+      <path class="petSpark" d="M81 12l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffe49a" stroke="#a87943" stroke-width="1.5"/>
+    </svg>
+  </button>
+</div>
+<script src="icons.js?v=10"></script>
+<script src="app.js?v=10"></script>
+<script src="features.js?v=10"></script>
+<script src="insights.js?v=10"></script>
+<script src="excel.js?v=10"></script>
+<script src="pet.js?v=10"></script>
 </body></html>

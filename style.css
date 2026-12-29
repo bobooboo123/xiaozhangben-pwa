@@ -1,5 +1,5 @@
 :root{
-  font-family:"Ledger Digits","Ledger Text",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-family:"Ledger Text",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
   color:#303657;background:#f3f5fc;font-size:16px;
   --ink:#303657;--muted:#747b98;--accent:#626bd1;--accent-dark:#4854b4;
   --line:#e4e7f4;--surface:#fff;--soft:#edf0ff;
@@ -140,7 +140,7 @@ nav .illustrationIcon{width:29px;height:29px}
 .choiceMark{color:#717bd0;font-size:15px}
 #calendarGrid{align-items:stretch}
 .day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:45px;padding:3px 1px;border:1px solid transparent;line-height:1}
-.dayNumber,.dayAmount,.balance,.totals strong,.value{font-family:"Ledger Digits","Ledger Text",-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums lining-nums}
+.dayNumber,.dayAmount,.balance,.totals strong,.value{font-family:"Ledger Text",-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums lining-nums}
 .dayNumber{font-size:15px;font-weight:650;line-height:1.12}
 .dayAmount{display:block;max-width:100%;font-size:10px;font-weight:650;line-height:1.2;border-radius:7px;padding:2px 3px;white-space:nowrap}
 .day.level0{background:#f0f1f7;color:#737a95}
@@ -189,3 +189,21 @@ nav .illustrationIcon{width:29px;height:29px}
 [data-theme=peach] .summary{background:linear-gradient(125deg,#fff0d8,#ffe0c4,#f8d8c6);border-color:#efd5bd}
 [data-theme=mint] .add,[data-theme=mint] .logo{background:#d6f0e4;color:#206357}
 [data-theme=peach] .add,[data-theme=peach] .logo{background:#ffe2c4;color:#834321}
+.petWrap{position:fixed;right:10px;bottom:calc(88px + env(safe-area-inset-bottom));width:62px;height:62px;z-index:3}
+.petButton{display:block;width:100%;height:100%;padding:0;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:50%}
+.petArt{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 3px #59477825)}
+.petBody{transform-origin:50px 83px;animation:petBob 3s ease-in-out infinite}
+.petEyes{transform-box:fill-box;transform-origin:center;animation:petBlink 5s linear infinite}
+.petSpark{transform-box:fill-box;transform-origin:center;animation:petTwinkle 3s ease-in-out infinite}
+.petHappy .petBody{animation:petHop .55s ease-in-out 2}
+.petBubble{position:absolute;bottom:calc(100% + 4px);right:0;width:max-content;max-width:min(205px,65vw);padding:8px 12px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px #30365724;font-size:14px;line-height:1.4;pointer-events:none}
+.bubbleBelow .petBubble{bottom:auto;top:calc(100% + 4px)}
+.bubbleRight .petBubble{right:auto;left:0}
+.petSetting{display:flex;align-items:center;gap:9px;color:var(--ink)}
+.petSetting input{width:18px;height:18px;accent-color:var(--accent)}
+body:has(dialog[open]) .petWrap{display:none}
+@keyframes petBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-3px) rotate(3deg)}}
+@keyframes petBlink{0%,43%,47%,100%{transform:scaleY(1)}45%{transform:scaleY(.12)}}
+@keyframes petTwinkle{0%,100%{transform:scale(.75);opacity:.7}50%{transform:scale(1.1);opacity:1}}
+@keyframes petHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px) rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){.petBody,.petEyes,.petSpark,.petHappy .petBody{animation:none}}
