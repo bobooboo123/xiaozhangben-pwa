@@ -9,13 +9,13 @@
 <meta name="apple-mobile-web-app-title" content="金库">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="fonts.css?v=17">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="fonts.css?v=18">
+<link rel="stylesheet" href="style.css?v=18">
 <title>金库</title>
 </head>
 <body>
 <main>
-  <header><div class="brand"><span class="logo" data-icon="ledger"></span><h1>金库</h1></div><button id="settings" class="round" aria-label="备份与设置" data-icon="settings"></button></header>
+  <header><div class="brand"><span class="logo" data-icon="ledger"></span><h1>金库</h1></div><button id="settings" class="round" aria-label="备份与设置"><svg class="actionGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.24 5.35L10.14 5.05L10.23 2.87L13.77 2.87L13.86 5.05L14.76 5.35L15.6 5.76L17.2 4.29L19.71 6.8L18.24 8.4L18.65 9.24L18.95 10.14L21.13 10.23L21.13 13.77L18.95 13.86L18.65 14.76L18.24 15.6L19.71 17.2L17.2 19.71L15.6 18.24L14.76 18.65L13.86 18.95L13.77 21.13L10.23 21.13L10.14 18.95L9.24 18.65L8.4 18.24L6.8 19.71L4.29 17.2L5.76 15.6L5.35 14.76L5.05 13.86L2.87 13.77L2.87 10.23L5.05 10.14L5.35 9.24L5.76 8.4L4.29 6.8L6.8 4.29L8.4 5.76Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></header>
   <section class="summary">
     <div class="month"><button id="prev" aria-label="上个月" data-icon="left"></button><strong id="monthLabel"></strong><button id="next" aria-label="下个月" data-icon="right"></button></div>
     <div class="heroRow"><div class="heroText"><div class="caption">所选月份结余</div><div id="balance" class="balance">¥0.00</div></div>
@@ -51,7 +51,7 @@
   <section id="accountsPanel" class="panel card" hidden><div class="sectionhead"><h2>账户余额</h2><button id="manageAccounts" class="textbtn">管理账户</button></div><div id="accountList"></div><button id="transferOpen" class="secondary">账户间转账</button></section>
   <section class="records"><div class="sectionhead"><h2>账单明细</h2><select id="filter" aria-label="筛选账单"><option value="all">全部</option><option value="expense">支出</option><option value="income">收入</option></select></div><div class="recordsTools"><button id="screenshotOpen" class="ocrEntry" aria-label="截图识别记账"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="3.5"/></svg><span>截图识别</span></button><input id="searchAll" type="search" placeholder="搜索账单" aria-label="搜索全部账单"></div><p id="searchCount" class="muted" hidden></p><div id="list"></div></section>
 </main>
-<nav><button id="ledgerNav" class="active"><i data-icon="ledger"></i><span>账本</span></button><button id="calendarNav"><i data-icon="calendar"></i><span>日历</span></button><button id="add" class="add" aria-label="记一笔"><i data-icon="plus"></i></button><button id="statsNav"><i data-icon="chart"></i><span>统计</span></button><button id="accountsNav"><i data-icon="wallet"></i><span>账户</span></button></nav>
+<nav><button id="ledgerNav" class="active"><i data-icon="ledger"></i><span>账本</span></button><button id="calendarNav"><i data-icon="calendar"></i><span>日历</span></button><button id="add" class="add" aria-label="记一笔"><svg class="actionGlyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg></button><button id="statsNav"><i data-icon="chart"></i><span>统计</span></button><button id="accountsNav"><i data-icon="wallet"></i><span>账户</span></button></nav>
 <dialog id="editor"><form id="entryForm"><div class="dialoghead"><h2><span id="editTitle">记一笔</span></h2><button type="button" class="close" data-close="editor">×</button></div>
   <div class="switch"><button type="button" id="typeExpense">支出</button><button type="button" id="typeIncome">收入</button></div>
   <label>金额<input id="amount" inputmode="decimal" type="number" step="0.01" min="0.01" max="999999999" required placeholder="0.00"></label>
@@ -143,13 +143,13 @@
     </svg>
   </button>
 </div>
-<script src="icons.js?v=17"></script>
-<script src="app.js?v=17"></script>
-<script src="features.js?v=17"></script>
-<script src="insights.js?v=17"></script>
-<script src="excel.js?v=17"></script>
-<script src="pet.js?v=17"></script>
-<script src="enhancements.js?v=17"></script>
-<script src="ocr.js?v=17"></script>
-<script src="ocr-runtime.js?v=17"></script>
+<script src="icons.js?v=18"></script>
+<script src="app.js?v=18"></script>
+<script src="features.js?v=18"></script>
+<script src="insights.js?v=18"></script>
+<script src="excel.js?v=18"></script>
+<script src="pet.js?v=18"></script>
+<script src="enhancements.js?v=18"></script>
+<script src="ocr.js?v=18"></script>
+<script src="ocr-runtime.js?v=18"></script>
 </body></html>
