@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="小账本">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 <title>小账本</title>
 </head>
 <body>
@@ -39,7 +39,7 @@
     <div class="totals"><div><span><i class="totalIcon in" data-icon="down"></i>收入</span><strong id="income">¥0.00</strong></div><div><span><i class="totalIcon out" data-icon="up"></i>支出</span><strong id="expense">¥0.00</strong></div></div>
   </section>
   <section id="budgetCard" class="panel card"><div class="sectionhead"><h2>月度预算</h2><button id="setBudget" class="textbtn">设置</button></div><div id="budgetDisplay"></div></section>
-  <section id="stats" class="panel card" hidden><h2>支出统计</h2><div id="donut"></div><div id="breakdown"></div><h2>近六个月支出</h2><div id="trend"></div></section>
+  <section id="stats" class="panel card" hidden><h2>支出统计</h2><div id="donut"></div><div id="breakdown"></div><h2>每日支出</h2><p id="dailySummary" class="muted"></p><div id="dailyChart" class="dailyChart" role="group" aria-label="每日支出趋势"></div><h2>近六个月支出</h2><div id="trend"></div></section>
   <section id="calendarPanel" class="panel card" hidden><h2>日历账单</h2><div id="calendarGrid"></div><p id="dayLabel"></p><div id="dayEntries"></div></section>
   <section id="accountsPanel" class="panel card" hidden><div class="sectionhead"><h2>账户余额</h2><button id="manageAccounts" class="textbtn">管理账户</button></div><div id="accountList"></div><button id="transferOpen" class="secondary">账户间转账</button></section>
   <section class="records"><div class="sectionhead"><h2>账单明细</h2><select id="filter" aria-label="筛选账单"><option value="all">全部</option><option value="expense">支出</option><option value="income">收入</option></select></div><div id="list"></div></section>
@@ -65,12 +65,16 @@
 <dialog id="backup"><div class="dialoghead"><h2>备份与设置</h2><button class="close" data-close="backup">×</button></div>
 <p>账单保存在当前设备和浏览器中。清除网站数据或更换设备可能导致丢失，请定期备份。</p>
 <button id="exportJson" class="primary">导出备份</button><button id="exportCsv" class="secondary">导出 CSV 表格</button>
+<button id="exportXlsx" class="secondary">导出 Excel 表格</button>
+<fieldset class="themeField"><legend>可爱主题</legend><div id="themeChoices"></div></fieldset>
 <label class="import">恢复备份<input id="importFile" type="file" accept=".json,application/json"></label>
 <p id="status" role="status"></p></dialog>
 <dialog id="budgetDialog"><form id="budgetForm"><div class="dialoghead"><h2>设置月度预算</h2><button type="button" class="close" data-close="budgetDialog">×</button></div><p id="budgetMonth"></p><label>预算金额（元）<input id="budgetAmount" type="number" inputmode="decimal" min="0" max="999999999" step="0.01" required></label><p>设为 0 可取消该月预算。</p><button class="primary">保存预算</button></form></dialog>
 <dialog id="accountDialog"><div class="dialoghead"><h2>管理账户</h2><button class="close" data-close="accountDialog">×</button></div><div id="accountManageList"></div><form id="accountForm"><label>账户名称<input id="accountName" maxlength="20" required placeholder="例如 储蓄卡"></label><label>初始余额（元）<input id="accountOpening" type="number" inputmode="decimal" step="0.01" required value="0"></label><button id="accountSave" class="primary">添加账户</button></form><p>初始余额加上所有关联账单及转账，得到当前余额。</p></dialog>
 <dialog id="transferDialog"><form id="transferForm"><div class="dialoghead"><h2>账户间转账</h2><button type="button" class="close" data-close="transferDialog">×</button></div><label>转出账户<select id="fromAccount" required></select></label><label>转入账户<select id="toAccount" required></select></label><label>金额（元）<input id="transferAmount" type="number" inputmode="decimal" min="0.01" max="999999999" step="0.01" required></label><label>日期<input id="transferDate" type="date" required></label><button class="primary">记录转账</button></form><div id="transferList"></div></dialog>
-<script src="icons.js?v=7"></script>
-<script src="app.js?v=7"></script>
-<script src="features.js?v=7"></script>
+<script src="icons.js?v=8"></script>
+<script src="app.js?v=8"></script>
+<script src="features.js?v=8"></script>
+<script src="insights.js?v=8"></script>
+<script src="excel.js?v=8"></script>
 </body></html>
