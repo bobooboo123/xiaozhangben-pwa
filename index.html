@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="金库">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="fonts.css?v=13">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="fonts.css?v=14">
+<link rel="stylesheet" href="style.css?v=14">
 <title>金库</title>
 </head>
 <body>
@@ -73,7 +73,7 @@
 <button id="exportXlsx" class="secondary">导出 Excel 表格</button>
 <fieldset class="themeField"><legend>可爱主题</legend><div id="themeChoices"></div></fieldset>
 <label class="petSetting"><input id="petEnabled" type="checkbox"> 显示金币小精灵</label>
-<label class="petSetting"><input id="petMotion" type="checkbox"> 允许精灵沿边缘走动</label>
+<label class="petSetting"><input id="petMotion" type="checkbox"> 启用精灵动态动作</label>
 <label>显示模式<select id="appearance"><option value="light">浅色</option><option value="dark">深色</option><option value="auto">跟随系统</option></select></label>
 <button id="customOpen" class="secondary">管理自定义分类</button>
 <button id="repeatsOpen" class="secondary">管理定期账单</button>
@@ -102,7 +102,10 @@
       <defs><linearGradient id="petGold" x2=".8" y2="1"><stop stop-color="#fff3ad"/><stop offset=".55" stop-color="#ffd56d"/><stop offset="1" stop-color="#f2a84c"/></linearGradient></defs>
       <ellipse cx="50" cy="91" rx="28" ry="5" fill="#51477d" opacity=".17"/>
       <g class="petBody" stroke="#594778" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-        <path class="petArms" d="M28 52Q13 47 12 37m61 16q12 1 16-9" fill="none" stroke-width="5"/>
+        <g class="petArms" fill="none" stroke-width="5">
+          <path class="petLeftArm" d="M28 52Q13 47 12 37"/>
+          <path class="petRightArm" d="M73 53q12 1 16-9"/>
+        </g>
         <path class="petFeet" d="M39 78l-3 8q-6 4-10 0m34-8 4 8q6 4 10 0" fill="none" stroke-width="5"/>
         <circle cx="50" cy="48" r="33" fill="url(#petGold)"/>
         <circle cx="50" cy="48" r="27" fill="none" stroke="#da9847" stroke-width="2"/>
@@ -114,14 +117,21 @@
         <path class="petFrown" d="M45 59q5-5 10 0" fill="none" stroke-width="2.5"/>
       </g>
       <path class="petSpark" d="M81 12l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffe49a" stroke="#a87943" stroke-width="1.5"/>
+      <g class="petPartyStars" fill="#ffcf63" stroke="#a87943" stroke-width="1.3">
+        <path d="M12 13l2 4 4 2-4 2-2 4-2-4-4-2 4-2z"/>
+        <path d="M90 29l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5z"/>
+      </g>
+      <g class="petZ" fill="none" stroke="#75649a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M72 19h9l-9 8h9m3-17h7l-7 6h7"/>
+      </g>
     </svg>
   </button>
 </div>
-<script src="icons.js?v=13"></script>
-<script src="app.js?v=13"></script>
-<script src="features.js?v=13"></script>
-<script src="insights.js?v=13"></script>
-<script src="excel.js?v=13"></script>
-<script src="pet.js?v=13"></script>
-<script src="enhancements.js?v=13"></script>
+<script src="icons.js?v=14"></script>
+<script src="app.js?v=14"></script>
+<script src="features.js?v=14"></script>
+<script src="insights.js?v=14"></script>
+<script src="excel.js?v=14"></script>
+<script src="pet.js?v=14"></script>
+<script src="enhancements.js?v=14"></script>
 </body></html>

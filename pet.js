@@ -5,6 +5,8 @@ const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
 const petPhrases=['今天也一起记账吧！','摸摸头，金币充电中～','慢慢来，每一笔都算数。','整理账单时我陪着你。'];
 let petPosition=null, petDrag=null, petTimer=0, petPhrase=0, suppressPetClick=false;
 let walkTimer=0, frame=0, direction=1, initialized=false;
+const petGestures=['petGestureWave','petGestureHop','petGestureSpin','petGestureSleep','petGestureCheer'];
+let gestureTimer=0, gestureIndex=0, lastGesture='';
 try {
   const p=JSON.parse(localStorage.getItem(petPositionKey)||'null');
   if(p && Number.isFinite(p.x) && Number.isFinite(p.y)) petPosition=p;
@@ -47,15 +49,31 @@ function savePetPosition() {
 }
 function stopPetMotion() {
   clearTimeout(walkTimer); cancelAnimationFrame(frame); frame=0;
+  clearTimeout(gestureTimer); petButton.classList.remove(...petGestures);
   petButton.classList.remove('petWalking');
 }
 function petCanWalk() {
   return preferences.petMotion!==false && !petWrap.hidden && !petDrag && !document.hidden && !document.querySelector('dialog[open]') && !motionPreference.matches;
 }
-function schedulePetWalk(delay=3500+Math.random()*4500) {
+function playPetGesture(gesture) {
+  if(!petCanWalk()) return;
+  clearTimeout(gestureTimer);
+  petButton.classList.remove(...petGestures);
+  void petButton.offsetWidth;
+  petButton.classList.add(gesture); lastGesture=gesture;
+  gestureTimer=setTimeout(()=>petButton.classList.remove(...petGestures),2200);
+}
+function schedulePetWalk(delay=3500+Math.random()*4500, allowGesture=true) {
   clearTimeout(walkTimer);
   if(!petCanWalk()) return;
-  walkTimer=setTimeout(walkPet,delay);
+  walkTimer=setTimeout(()=>{
+    if(!petCanWalk()) return;
+    if(allowGesture && Math.random()<.55) {
+      const choices=petGestures.filter(g=>g!==lastGesture);
+      playPetGesture(choices[Math.floor(Math.random()*choices.length)]);
+      schedulePetWalk(2600+Math.random()*2500,false);
+    } else walkPet();
+  },delay);
 }
 function walkPet() {
   if(!petCanWalk()) return;
@@ -149,6 +167,7 @@ petButton.onclick=()=>{
   if(limit && spent>=limit && petPhrase++%3===0) {showPetMessage('这个月的预算用完啦，留意一下哦。','concerned');return;}
   if(limit && spent>=limit*.8 && petPhrase++%3===0) {showPetMessage('预算快到啦，一起留意支出吧。','concerned');return;}
   showPetMessage(petPhrases[petPhrase++%petPhrases.length]);
+  playPetGesture(petGestures[gestureIndex++%petGestures.length]);
 };
 window.addEventListener('resize',()=>{
   if(!initialized || petWrap.hidden) return;

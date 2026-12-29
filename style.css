@@ -243,3 +243,29 @@ body:has(dialog[open]) .petWrap{display:none}
 [data-appearance=dark] .day{filter:brightness(.8)}
 [data-pet-motion=off] .petBody,[data-pet-motion=off] .petEyes,[data-pet-motion=off] .petSpark,
 [data-pet-motion=off] .petWalking .petBody,[data-pet-motion=off] .petHappy .petBody{animation:none}
+.petPartyStars,.petZ{display:none}
+.petGestureWave .petRightArm{transform-origin:73px 53px;animation:petWave .55s ease-in-out 3}
+.petButton.petGestureHop .petBody{animation:petDoubleHop .65s ease-in-out 3}
+.petButton.petGestureSpin .petBody{transform-origin:50px 48px;animation:petSpin 1.5s ease-in-out 1}
+.petButton.petGestureSleep .petBody{animation:petDoze 1.9s ease-in-out 1}
+.petGestureSleep .petEyes{animation:none;transform:scaleY(.12)}
+.petGestureSleep .petZ{display:block;transform-origin:75px 20px;animation:petZzz 1s ease-in-out 2}
+.petButton.petGestureCheer .petBody{animation:petCheer .6s ease-in-out 3}
+.petGestureCheer .petArms{transform-origin:50px 52px;animation:petCheerArms .6s ease-in-out 3}
+.petGestureCheer .petPartyStars{display:block;transform-origin:50px 45px;animation:petConfetti .6s ease-in-out 3}
+@keyframes petWave{0%,100%{transform:rotate(0)}50%{transform:rotate(-55deg)}}
+@keyframes petDoubleHop{0%,100%{transform:translateY(0) scale(1.04,.96)}45%{transform:translateY(-9px) rotate(5deg) scale(.97,1.03)}}
+@keyframes petSpin{0%{transform:rotate(0) scaleX(1)}45%{transform:rotate(165deg) scaleX(.75)}100%{transform:rotate(360deg) scaleX(1)}}
+@keyframes petDoze{0%,100%{transform:rotate(0)}35%,70%{transform:rotate(8deg)}55%{transform:rotate(4deg)}}
+@keyframes petZzz{0%{opacity:0;transform:translateY(3px)}35%,70%{opacity:1}100%{opacity:0;transform:translateY(-5px)}}
+@keyframes petCheer{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
+@keyframes petCheerArms{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes petConfetti{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){
+  .petButton .petBody,.petButton .petEyes,.petButton .petRightArm,.petButton .petArms,.petButton .petZ,.petButton .petPartyStars{animation:none!important}
+  .petZ,.petPartyStars{display:none!important}
+}
+[data-pet-motion=off] .petButton .petBody,[data-pet-motion=off] .petButton .petEyes,
+[data-pet-motion=off] .petButton .petRightArm,[data-pet-motion=off] .petButton .petArms,
+[data-pet-motion=off] .petButton .petZ,[data-pet-motion=off] .petButton .petPartyStars{animation:none!important}
+[data-pet-motion=off] .petZ,[data-pet-motion=off] .petPartyStars{display:none!important}
