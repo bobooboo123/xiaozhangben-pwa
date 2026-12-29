@@ -1,24 +1,106 @@
-// The companion lives inside the ledger and never sends data off the device.
+// The companion follows the usable viewport perimeter when it is not being dragged.
 const petWrap=$('petWrap'), petButton=$('petButton'), petBubble=$('petBubble');
 const petPositionKey='xiaozhangben.petPosition.v1';
-let petPosition=null, petDrag=null, petTimer=0, petPhrase=0, suppressPetClick=false;
+const motionPreference=window.matchMedia('(prefers-reduced-motion: reduce)');
 const petPhrases=['今天也一起记账吧！','摸摸头，金币充电中～','慢慢来，每一笔都算数。','整理账单时我陪着你。'];
+let petPosition=null, petDrag=null, petTimer=0, petPhrase=0, suppressPetClick=false;
+let walkTimer=0, frame=0, direction=1, initialized=false;
 try {
   const p=JSON.parse(localStorage.getItem(petPositionKey)||'null');
   if(p && Number.isFinite(p.x) && Number.isFinite(p.y)) petPosition=p;
 } catch {}
-function placePet(x,y) {
-  const size=petWrap.getBoundingClientRect(), w=size.width||64, h=size.height||64;
-  const maxX=Math.max(4,window.innerWidth-w-4), maxY=Math.max(4,window.innerHeight-h-8);
-  petPosition={x:Math.min(maxX,Math.max(4,x)),y:Math.min(maxY,Math.max(4,y))};
+function petBounds() {
+  const r=$('petBounds').getBoundingClientRect(), size=62;
+  return {left:r.left,top:r.top,right:Math.max(r.left,r.right-size),bottom:Math.max(r.top,r.bottom-size)};
+}
+function clampPet(p,b) {
+  return {x:Math.max(b.left,Math.min(b.right,p.x)),y:Math.max(b.top,Math.min(b.bottom,p.y))};
+}
+// Distance clockwise from the top-left corner of the usable rectangle.
+function projectPet(p,b) {
+  const q=clampPet(p,b), w=b.right-b.left, h=b.bottom-b.top;
+  const options=[
+    {x:q.x,y:b.top,d:q.y-b.top,s:q.x-b.left},
+    {x:b.right,y:q.y,d:b.right-q.x,s:w+q.y-b.top},
+    {x:q.x,y:b.bottom,d:b.bottom-q.y,s:w+h+b.right-q.x},
+    {x:b.left,y:q.y,d:q.x-b.left,s:2*w+h+b.bottom-q.y}
+  ];
+  return options.reduce((a,c)=>c.d<a.d?c:a);
+}
+function pointOnPetEdge(s,b) {
+  const w=b.right-b.left,h=b.bottom-b.top,total=2*(w+h);
+  if(!total) return {x:b.left,y:b.top};
+  s=((s%total)+total)%total;
+  if(s<=w) return {x:b.left+s,y:b.top};
+  s-=w; if(s<=h) return {x:b.right,y:b.top+s};
+  s-=h; if(s<=w) return {x:b.right-s,y:b.bottom};
+  return {x:b.left,y:b.bottom-(s-w)};
+}
+function placePet(p) {
+  petPosition=clampPet(p,petBounds());
   Object.assign(petWrap.style,{left:petPosition.x+'px',top:petPosition.y+'px',right:'auto',bottom:'auto'});
   petWrap.classList.toggle('bubbleBelow',petPosition.y<90);
   petWrap.classList.toggle('bubbleRight',petPosition.x<window.innerWidth/2);
 }
+function savePetPosition() {
+  try {localStorage.setItem(petPositionKey,JSON.stringify(petPosition));} catch {}
+}
+function stopPetMotion() {
+  clearTimeout(walkTimer); cancelAnimationFrame(frame); frame=0;
+  petButton.classList.remove('petWalking');
+}
+function petCanWalk() {
+  return !petWrap.hidden && !petDrag && !document.hidden && !document.querySelector('dialog[open]') && !motionPreference.matches;
+}
+function schedulePetWalk(delay=3500+Math.random()*4500) {
+  clearTimeout(walkTimer);
+  if(!petCanWalk()) return;
+  walkTimer=setTimeout(walkPet,delay);
+}
+function walkPet() {
+  if(!petCanWalk()) return;
+  const b=petBounds(), start=projectPet(petPosition,b), total=2*(b.right-b.left+b.bottom-b.top);
+  if(!total) return;
+  if(Math.random()<.35) direction*=-1;
+  const distance=Math.min(total/3,40+Math.random()*85)*direction;
+  const duration=Math.abs(distance)*24, began=performance.now();
+  const next=pointOnPetEdge(start.s+Math.sign(distance)*8,b);
+  petButton.classList.toggle('petFacingLeft',next.x<start.x || (next.x===start.x && direction<0));
+  petButton.classList.remove('petHappy'); petButton.classList.add('petWalking');
+  function step(now) {
+    if(!petCanWalk()) {stopPetMotion();return;}
+    const t=Math.min(1,(now-began)/duration), ease=t*t*(3-2*t);
+    const p=pointOnPetEdge(start.s+distance*ease,b);
+    const ahead=pointOnPetEdge(start.s+distance*ease+Math.sign(distance)*2,b);
+    if(Math.abs(ahead.x-p.x)>0.1) petButton.classList.toggle('petFacingLeft',ahead.x<p.x);
+    placePet(p);
+    if(t<1) frame=requestAnimationFrame(step);
+    else {
+      frame=0; petButton.classList.remove('petWalking'); savePetPosition();
+      schedulePetWalk(4500+Math.random()*6500);
+    }
+  }
+  frame=requestAnimationFrame(step);
+}
+function snapPet(animate=true) {
+  stopPetMotion();
+  const b=petBounds(), target=projectPet(petPosition,b), from={...petPosition};
+  if(!animate || motionPreference.matches) {placePet(target);savePetPosition();schedulePetWalk();return;}
+  const began=performance.now();
+  function step(now) {
+    const t=Math.min(1,(now-began)/280), ease=1-Math.pow(1-t,3);
+    placePet({x:from.x+(target.x-from.x)*ease,y:from.y+(target.y-from.y)*ease});
+    if(t<1) frame=requestAnimationFrame(step);
+    else {frame=0;savePetPosition();schedulePetWalk();}
+  }
+  frame=requestAnimationFrame(step);
+}
 function showPetMessage(message) {
   if(petWrap.hidden) return;
+  stopPetMotion();
+  if(petPosition) placePet(projectPet(petPosition,petBounds()));
   petBubble.textContent=message; petBubble.hidden=false;
-  clearTimeout(petTimer); petTimer=setTimeout(()=>{petBubble.hidden=true;},3500);
+  clearTimeout(petTimer); petTimer=setTimeout(()=>{petBubble.hidden=true;petButton.classList.remove('petHappy');schedulePetWalk();},3500);
   petButton.classList.remove('petHappy');
   void petButton.offsetWidth;
   petButton.classList.add('petHappy');
@@ -26,15 +108,21 @@ function showPetMessage(message) {
 function syncPet() {
   const enabled=preferences.petEnabled!==false;
   $('petEnabled').checked=enabled; petWrap.hidden=!enabled;
-  if(!enabled) {petBubble.hidden=true;return;}
-  if(petPosition) placePet(petPosition.x,petPosition.y);
+  if(!enabled) {stopPetMotion();petBubble.hidden=true;return;}
+  if(!initialized) {
+    const b=petBounds();
+    const initial=petPosition || {x:b.right,y:b.top+(b.bottom-b.top)*.55};
+    placePet(projectPet(initial,b)); initialized=true; schedulePetWalk();
+  }
 }
 $('petEnabled').onchange=()=>{
   const p=getPreferences(); p.petEnabled=$('petEnabled').checked;
   savePreferences(p); syncPet();
+  if(!petWrap.hidden) {placePet(projectPet(petPosition,petBounds()));schedulePetWalk();}
 };
 petButton.addEventListener('pointerdown',e=>{
   if(e.button!==0) return;
+  stopPetMotion(); petBubble.hidden=true;
   const r=petWrap.getBoundingClientRect();
   petDrag={id:e.pointerId,startX:e.clientX,startY:e.clientY,x:r.left,y:r.top,moved:false};
   suppressPetClick=false; petButton.setPointerCapture(e.pointerId);
@@ -43,15 +131,13 @@ petButton.addEventListener('pointermove',e=>{
   if(!petDrag || petDrag.id!==e.pointerId) return;
   const dx=e.clientX-petDrag.startX, dy=e.clientY-petDrag.startY;
   if(!petDrag.moved && Math.hypot(dx,dy)<6) return;
-  petDrag.moved=true; petBubble.hidden=true; placePet(petDrag.x+dx,petDrag.y+dy);
+  petDrag.moved=true; placePet({x:petDrag.x+dx,y:petDrag.y+dy});
 });
 function endPetDrag(e) {
   if(!petDrag || petDrag.id!==e.pointerId) return;
-  if(petDrag.moved) {
-    suppressPetClick=true;
-    try {localStorage.setItem(petPositionKey,JSON.stringify(petPosition));} catch {}
-  }
-  petDrag=null;
+  const moved=petDrag.moved; petDrag=null;
+  if(moved) {suppressPetClick=true;snapPet();}
+  else schedulePetWalk();
 }
 petButton.addEventListener('pointerup',endPetDrag);
 petButton.addEventListener('pointercancel',endPetDrag);
@@ -59,11 +145,25 @@ petButton.onclick=()=>{
   if(suppressPetClick) {suppressPetClick=false;return;}
   showPetMessage(petPhrases[petPhrase++%petPhrases.length]);
 };
-window.addEventListener('resize',()=>{if(petPosition && !petWrap.hidden) placePet(petPosition.x,petPosition.y);});
+window.addEventListener('resize',()=>{
+  if(!initialized || petWrap.hidden) return;
+  stopPetMotion(); placePet(projectPet(petPosition,petBounds())); schedulePetWalk();
+});
+function pausePet() {
+  stopPetMotion();
+  if(initialized && !petDrag && petPosition) placePet(projectPet(petPosition,petBounds()));
+}
+document.addEventListener('visibilitychange',()=>{pausePet();schedulePetWalk();});
+// Pause while a dialog is open and resume after it closes.
+const petObserver=new MutationObserver(()=>{
+  if(document.querySelector('dialog[open]')) {pausePet();petBubble.hidden=true;}
+  else schedulePetWalk();
+});
+petObserver.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+motionPreference.addEventListener('change',()=>{stopPetMotion();schedulePetWalk();});
 $('entryForm').addEventListener('submit',()=>{
   setTimeout(()=>{if(!$('editor').open) showPetMessage('记好啦，做得好！');},0);
 });
-// Also refresh the setting after restoring a backup.
 const renderBeforePet=render;
 render=function(){renderBeforePet();syncPet();};
 syncPet();
