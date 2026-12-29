@@ -51,6 +51,7 @@ openEditor=function(e=null) {
 $('copyEntry').onclick=()=>{
   const e=entries.find(x=>x.id===editing); if(!e) return;
   openEditor(e); editing=null; $('editTitle').textContent='复制账单'; $('date').value=localDate();
+  $('entryTime').value='';
   $('delete').hidden=true; $('copyEntry').hidden=true; $('repeatEntry').hidden=true;
 };
 $('repeatEntry').onclick=()=>{
@@ -147,12 +148,12 @@ function drawSearch() {
   count.hidden=!query; if(!query) return;
   const filter=$('filter').value, list=$('list');list.replaceChildren();
   const rows=entries.filter(e=>(filter==='all'||e.type===filter)
-    && [e.category,e.note,e.date,(e.cents/100).toFixed(2),accountName(e.accountId)].some(s=>s.toLowerCase().includes(query)))
+    && [e.category,e.note,e.date,e.time||'',(e.cents/100).toFixed(2),accountName(e.accountId)].some(s=>s.toLowerCase().includes(query)))
     .sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
   count.textContent='全部月份共找到 '+rows.length+' 笔';
   rows.forEach(e=>{
     const row=node('button','entry'), detail=node('span','details');
-    detail.append(node('strong','',e.category),node('small','',e.date+(e.note?' · '+e.note:'')));
+    detail.append(node('strong','',e.category),node('small','',e.date+(e.time?' '+e.time:'')+(e.note?' · '+e.note:'')));
     row.append(categoryBadge(e.category),detail,node('span','value',(e.type==='income'?'+':'−')+money(e.cents)));
     row.onclick=()=>openEditor(e);list.append(row);
   });

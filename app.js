@@ -81,6 +81,7 @@ function validEntry(e, extra=customCategories) {
     && Number.isSafeInteger(e.cents) && e.cents > 0 && e.cents <= 99999999900
     && knownCategory(e.type,e.category,extra) && typeof e.note === 'string' && e.note.length <= 100
     && (e.accountId === undefined || typeof e.accountId === 'string')
+    && (e.time === undefined || (typeof e.time==='string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(e.time)))
     && typeof e.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.date)
     && !Number.isNaN(Date.parse(e.date)) && new Date(e.date).toISOString().slice(0,10) === e.date;
 }
@@ -160,7 +161,7 @@ function render() {
     const row = node('button','entry'); row.type = 'button';
     row.append(categoryBadge(e.category));
     const detail = node('span','details');
-    detail.append(node('strong','',e.category),node('small','',e.date + (e.note ? ' · ' + e.note : '')));
+    detail.append(node('strong','',e.category),node('small','',e.date + (e.time?' '+e.time:'') + (e.note ? ' · ' + e.note : '')));
     row.append(detail,node('span','value ' + (e.type === 'income' ? 'positive' : ''),(e.type === 'income' ? '+' : '−') + money(e.cents)));
     row.onclick = () => openEditor(e); list.append(row);
   }
@@ -224,6 +225,7 @@ function openEditor(e = null) {
   setType(e ? e.type : 'expense',e && e.category);
   $('amount').value = e ? (e.cents/100).toFixed(2) : '';
   $('date').value = e ? e.date : localDate();
+  $('entryTime').value = e?.time || '';
   $('note').value = e ? e.note : '';
   $('delete').hidden = !e; $('editor').showModal();
 }
@@ -241,7 +243,7 @@ $('entryForm').onsubmit = event => {
   const e = {id:editing || (Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),
     type, cents:Math.round(Number($('amount').value)*100), category:$('category').value,
     accountId:$('entryAccount').value || '',
-    date:$('date').value, note:$('note').value.trim()};
+    date:$('date').value, note:$('note').value.trim(), ...($('entryTime').value?{time:$('entryTime').value}:{})};
   if (!validEntry(e)) { alert('请检查金额和日期。'); return; }
   const next = editing ? entries.map(x => x.id === editing ? e : x) : [...entries,e];
   if (persist(next)) { month=e.date.slice(0,7); $('editor').close(); render(); }
@@ -264,7 +266,7 @@ function csvCell(v) {
   return '"'+s.replace(/"/g,'""')+'"';
 }
 $('exportCsv').onclick = () => {
-  const rows = [['日期','类型','分类','金额','备注'],...entries.map(e => [e.date,e.type === 'income' ? '收入' : '支出',e.category,(e.cents/100).toFixed(2),e.note])];
+  const rows = [['日期','类型','分类','金额','备注','时间'],...entries.map(e => [e.date,e.type === 'income' ? '收入' : '支出',e.category,(e.cents/100).toFixed(2),e.note,e.time||''])];
   download('\uFEFF'+rows.map(r => r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8','csv');
 };
 $('importFile').onchange = async event => {
@@ -284,5 +286,5 @@ $('importFile').onchange = async event => {
 };
 render();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  window.addEventListener('load',() => navigator.serviceWorker.register('./sw.js?v=14').catch(() => {}));
+  window.addEventListener('load',() => navigator.serviceWorker.register('./sw.js?v=15').catch(() => {}));
 }

@@ -269,3 +269,7 @@ body:has(dialog[open]) .petWrap{display:none}
 [data-pet-motion=off] .petButton .petRightArm,[data-pet-motion=off] .petButton .petArms,
 [data-pet-motion=off] .petButton .petZ,[data-pet-motion=off] .petButton .petPartyStars{animation:none!important}
 [data-pet-motion=off] .petZ,[data-pet-motion=off] .petPartyStars{display:none!important}
+.ocrPreview{display:block;max-width:100%;max-height:210px;object-fit:contain;margin:10px auto;border-radius:12px;border:1px solid var(--line)}
+#ocrProgress{width:100%;accent-color:var(--accent);margin:8px 0}
+#ocrText{white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;font:inherit;font-size:13px}
+#ocrDialog details{margin:10px 0;color:var(--muted);font-size:14px}

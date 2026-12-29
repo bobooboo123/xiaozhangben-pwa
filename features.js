@@ -145,7 +145,7 @@ function drawCalendar() {
   const items=entries.filter(e=>e.date===selectedDay);
   if(!items.length) list.append(node('p','muted','当天暂无账单'));
   items.forEach(e=>{
-    const b=node('button','entry'); b.append(categoryBadge(e.category),node('span','details',e.category+(e.note?' · '+e.note:'')),
+    const b=node('button','entry'); b.append(categoryBadge(e.category),node('span','details',e.category+(e.time?' · '+e.time:'')+(e.note?' · '+e.note:'')),
       node('span','value',(e.type==='income'?'+':'−')+money(e.cents)));
     b.onclick=()=>openEditor(e); list.append(b);
   });
