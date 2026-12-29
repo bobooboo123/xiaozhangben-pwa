@@ -50,7 +50,7 @@ function stopPetMotion() {
   petButton.classList.remove('petWalking');
 }
 function petCanWalk() {
-  return !petWrap.hidden && !petDrag && !document.hidden && !document.querySelector('dialog[open]') && !motionPreference.matches;
+  return preferences.petMotion!==false && !petWrap.hidden && !petDrag && !document.hidden && !document.querySelector('dialog[open]') && !motionPreference.matches;
 }
 function schedulePetWalk(delay=3500+Math.random()*4500) {
   clearTimeout(walkTimer);
@@ -95,13 +95,14 @@ function snapPet(animate=true) {
   }
   frame=requestAnimationFrame(step);
 }
-function showPetMessage(message) {
+function showPetMessage(message,mood='happy') {
   if(petWrap.hidden) return;
   stopPetMotion();
   if(petPosition) placePet(projectPet(petPosition,petBounds()));
   petBubble.textContent=message; petBubble.hidden=false;
   clearTimeout(petTimer); petTimer=setTimeout(()=>{petBubble.hidden=true;petButton.classList.remove('petHappy');schedulePetWalk();},3500);
   petButton.classList.remove('petHappy');
+  petButton.classList.toggle('petConcerned',mood==='concerned');
   void petButton.offsetWidth;
   petButton.classList.add('petHappy');
 }
@@ -143,6 +144,10 @@ petButton.addEventListener('pointerup',endPetDrag);
 petButton.addEventListener('pointercancel',endPetDrag);
 petButton.onclick=()=>{
   if(suppressPetClick) {suppressPetClick=false;return;}
+  const limit=preferences.budgets[month]||0;
+  const spent=entries.filter(e=>e.type==='expense' && e.date.startsWith(month)).reduce((s,e)=>s+e.cents,0);
+  if(limit && spent>=limit && petPhrase++%3===0) {showPetMessage('这个月的预算用完啦，留意一下哦。','concerned');return;}
+  if(limit && spent>=limit*.8 && petPhrase++%3===0) {showPetMessage('预算快到啦，一起留意支出吧。','concerned');return;}
   showPetMessage(petPhrases[petPhrase++%petPhrases.length]);
 };
 window.addEventListener('resize',()=>{

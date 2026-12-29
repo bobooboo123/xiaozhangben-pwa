@@ -197,6 +197,10 @@ nav .illustrationIcon{width:29px;height:29px}
 .petEyes{transform-box:fill-box;transform-origin:center;animation:petBlink 6.8s linear infinite}
 .petSpark{transform-box:fill-box;transform-origin:center;animation:petTwinkle 3s ease-in-out infinite}
 .petHappy .petBody{animation:petHop .55s ease-in-out 2}
+.petFrown,.petConcerned .petSmile{display:none}
+.petConcerned .petFrown{display:block}
+.petConcerned.petHappy .petBody{animation:petLook .8s ease-in-out 2}
+@keyframes petLook{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
 .petBubble{position:absolute;bottom:calc(100% + 4px);right:0;width:max-content;max-width:min(205px,65vw);padding:8px 12px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px #30365724;font-size:14px;line-height:1.4;pointer-events:none}
 .bubbleBelow .petBubble{bottom:auto;top:calc(100% + 4px)}
 .bubbleRight .petBubble{right:auto;left:0}
@@ -215,4 +219,27 @@ body:has(dialog[open]) .petWrap{display:none}
 @keyframes petArms{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-5deg)}}
 @keyframes petTwinkle{0%,100%{transform:scale(.75);opacity:.7}50%{transform:scale(1.1);opacity:1}}
 @keyframes petHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px) rotate(8deg)}}
-@media(prefers-reduced-motion:reduce){.petBody,.petEyes,.petSpark,.petHappy .petBody,.petWalking .petBody,.petWalking .petFeet,.petWalking .petArms{animation:none}.petArt{transition:none}}
+@media(prefers-reduced-motion:reduce){.petBody,.petEyes,.petSpark,.petHappy .petBody,.petConcerned.petHappy .petBody,.petWalking .petBody,.petWalking .petFeet,.petWalking .petArms{animation:none}.petArt{transition:none}}
+#searchAll{width:100%;margin-bottom:10px;font-size:16px}
+#searchCount{margin-bottom:8px}
+.rangeFields{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rangeFields>label{flex:1;min-width:120px}
+#rangeResult,#monthCompare,#categoryBudgetDisplay,#repeatDue,#customList,#repeatsList,#snapshotsList{margin-top:10px}
+.dueItem{padding:10px 0;border-bottom:1px solid var(--line)}
+.undoToast{position:fixed;bottom:calc(82px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:5;background:var(--ink);color:var(--surface);border-radius:15px;padding:10px 14px;display:flex;align-items:center;gap:16px;box-shadow:0 4px 16px #0003;white-space:nowrap}
+.undoToast button{font-weight:700;text-decoration:underline}
+:root[data-appearance=dark]{color-scheme:dark;--ink:#e6e7f5;--muted:#aeb5cc;--accent:#8f9afa;--accent-dark:#b9c0ff;--line:#363d55;--surface:#23283b;--soft:#303754;color:var(--ink);background:#171b2b}
+[data-appearance=dark] body{background:radial-gradient(ellipse at 5% 0%,#292f50 0,transparent 42%),#171b2b}
+[data-appearance=dark] .summary{background:linear-gradient(125deg,#343b69,#2b4660);border-color:var(--line)}
+[data-appearance=dark] .caption,[data-appearance=dark] .totals span{color:var(--muted)}
+[data-appearance=dark] .round,[data-appearance=dark] .entry,[data-appearance=dark] .card,
+[data-appearance=dark] dialog,[data-appearance=dark] input,[data-appearance=dark] select,
+[data-appearance=dark] .categoryPicker,[data-appearance=dark] .choiceRow,
+[data-appearance=dark] .donutCenter{background:var(--surface);color:var(--ink);border-color:var(--line)}
+[data-appearance=dark] nav{background:#23283bf2;border-color:var(--line)}
+[data-appearance=dark] .empty{background:#23283b99;border-color:var(--line)}
+[data-appearance=dark] .track{background:#383f58}
+[data-appearance=dark] .primary{color:#171b2b}
+[data-appearance=dark] .day{filter:brightness(.8)}
+[data-pet-motion=off] .petBody,[data-pet-motion=off] .petEyes,[data-pet-motion=off] .petSpark,
+[data-pet-motion=off] .petWalking .petBody,[data-pet-motion=off] .petHappy .petBody{animation:none}

@@ -60,7 +60,7 @@ function makeWorkbook() {
 $('exportXlsx').onclick=()=>{
   try {
     const url=URL.createObjectURL(makeWorkbook()), a=document.createElement('a');
-    a.href=url; a.download='小账本-'+localDate()+'.xlsx'; document.body.append(a); a.click(); a.remove();
+    a.href=url; a.download='金库-'+localDate()+'.xlsx'; document.body.append(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(url),30000); $('status').textContent='已生成 Excel 表格';
   } catch { $('status').textContent='导出失败，请尝试 CSV 或备份。'; }
 };

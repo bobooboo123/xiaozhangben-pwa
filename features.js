@@ -8,6 +8,10 @@ function validPreferences(p) {
   return p && p.budgets && typeof p.budgets === 'object' && !Array.isArray(p.budgets)
     && (p.theme === undefined || ['lavender','mint','peach'].includes(p.theme))
     && (p.petEnabled === undefined || typeof p.petEnabled === 'boolean')
+    && (p.petMotion === undefined || typeof p.petMotion === 'boolean')
+    && (p.appearance === undefined || ['light','dark','auto'].includes(p.appearance))
+    && validCustomList(p.customCategories)
+    && validExtraPreferences(p)
     && Object.entries(p.budgets).every(([m,c]) => /^\d{4}-(0[1-9]|1[0-2])$/.test(m) && Number.isSafeInteger(c) && c >= 0)
     && Array.isArray(p.accounts) && p.accounts.length <= 100 && p.accounts.every(a =>
       a && typeof a.id === 'string' && typeof a.name === 'string' && a.name.length > 0 && a.name.length <= 20 && Number.isSafeInteger(a.opening))
@@ -20,10 +24,13 @@ let preferences = defaults();
 try {
   const saved = JSON.parse(localStorage.getItem(prefKey) || 'null');
   if (saved && validPreferences(saved)) preferences = saved;
-} catch { alert('账户和预算设置读取失败，请检查备份。'); }
+  else if(saved!==null) {storageLocked=true;alert('账户和设置读取异常，已暂停写入。');}
+} catch { storageLocked=true;alert('账户和预算设置读取失败，已暂停写入。'); }
 function getPreferences() { return JSON.parse(JSON.stringify(preferences)); }
 function savePreferences(p) {
-  try { localStorage.setItem(prefKey,JSON.stringify(p)); preferences=p; return true; }
+  if(storageLocked) {alert('原始数据读取异常，已暂停写入。');return false;}
+  if(!captureSnapshot()) return false;
+  try { localStorage.setItem(prefKey,JSON.stringify(p)); preferences=p; refreshCustomCategories(p.customCategories); return true; }
   catch { alert('设置保存失败，请检查设备存储。'); return false; }
 }
 const uid = () => Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);

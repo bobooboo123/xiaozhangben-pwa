@@ -1,5 +1,42 @@
 const $ = id => document.getElementById(id);
 const key = 'xiaozhangben.v1';
+const preferenceKey='xiaozhangben.preferences.v1', snapshotKey='xiaozhangben.snapshots.v1';
+let storageLocked=false;
+const customIconNames=['note','food','coffee','transit','taxi','shopping','home','daily','health','school','fun','pet','gift','work','invest','plane','phone','coin'];
+function validCustomCategory(c) {
+  return c && ['expense','income'].includes(c.type) && typeof c.name==='string'
+    && /^[\p{L}\p{N} ·_-]{1,12}$/u.test(c.name) && c.name.trim()===c.name && customIconNames.includes(c.icon);
+}
+function validCustomList(list) {
+  return list===undefined || (Array.isArray(list) && list.length<=50 && list.every(validCustomCategory)
+    && new Set(list.map(c=>c.name)).size===list.length);
+}
+function knownCategory(t,name,extra=[]) {
+  return ['expense','income'].includes(t) && (categoryGroups[t].some(g=>g[1].includes(name))
+    || legacyCategories[t].includes(name) || (Array.isArray(extra) && extra.some(c=>c.type===t && c.name===name)));
+}
+function validExtraPreferences(p) {
+  const custom=p.customCategories||[];
+  const validDay=d=>typeof d==='string' && /^\d{4}-\d{2}-\d{2}$/.test(d)
+    && !Number.isNaN(Date.parse(d)) && new Date(d).toISOString().slice(0,10)===d;
+  return (p.categoryBudgets===undefined || (p.categoryBudgets && typeof p.categoryBudgets==='object'
+    && !Array.isArray(p.categoryBudgets) && Object.entries(p.categoryBudgets).every(([k,v])=>{
+      const [m,c,...rest]=k.split('|');
+      return !rest.length && /^\d{4}-(0[1-9]|1[0-2])$/.test(m) && knownCategory('expense',c,custom)
+        && Number.isSafeInteger(v) && v>0;
+    })))
+    && (p.repeats===undefined || (Array.isArray(p.repeats) && p.repeats.length<=100
+      && new Set(p.repeats.map(r=>r?.id)).size===p.repeats.length && p.repeats.every(r=>
+        r && typeof r.id==='string' && validDay(r.next) && Number.isInteger(r.day) && r.day>=1 && r.day<=31
+        && r.entry && ['expense','income'].includes(r.entry.type) && knownCategory(r.entry.type,r.entry.category,custom)
+        && Number.isSafeInteger(r.entry.cents) && r.entry.cents>0 && r.entry.cents<=99999999900
+        && typeof r.entry.note==='string' && r.entry.note.length<=100 && typeof r.entry.accountId==='string')));
+}
+let customCategories=[];
+try {
+  const p=JSON.parse(localStorage.getItem(preferenceKey)||'null');
+  if(p && validCustomList(p.customCategories)) customCategories=p.customCategories||[];
+} catch {}
 const categoryGroups = {
   expense:[
     ['餐饮美食',['餐饮美食','咖啡饮品','零食水果','买菜生鲜']],
@@ -23,6 +60,15 @@ const icons = {
   '医疗':'health','娱乐':'fun','工资':'work','奖金':'gift','理财':'invest',
   '理财收益':'invest','红包':'redpacket','兼职收入':'work','退款报销':'transfer','其他':'note'
 };
+function refreshCustomCategories(list) {
+  customCategories=validCustomList(list)?(list||[]):[];
+  for(const t of ['expense','income']) {
+    categories[t]=[...new Set([...categoryGroups[t].flatMap(g=>g[1]),...legacyCategories[t],
+      ...customCategories.filter(c=>c.type===t).map(c=>c.name)])];
+  }
+  customCategories.forEach(c=>{icons[c.name]=c.icon;});
+}
+refreshCustomCategories(customCategories);
 function categoryBadge(category) {
   const badge=node('span','badge cat-'+(icons[category]||'note'));
   badge.append(uiIcon(icons[category]||'note')); return badge;
@@ -30,10 +76,10 @@ function categoryBadge(category) {
 function localDate(d = new Date()) {
   return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 }
-function validEntry(e) {
+function validEntry(e, extra=customCategories) {
   return e && typeof e.id === 'string' && ['expense','income'].includes(e.type)
     && Number.isSafeInteger(e.cents) && e.cents > 0 && e.cents <= 99999999900
-    && categories[e.type].includes(e.category) && typeof e.note === 'string' && e.note.length <= 100
+    && knownCategory(e.type,e.category,extra) && typeof e.note === 'string' && e.note.length <= 100
     && (e.accountId === undefined || typeof e.accountId === 'string')
     && typeof e.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.date)
     && !Number.isNaN(Date.parse(e.date)) && new Date(e.date).toISOString().slice(0,10) === e.date;
@@ -41,15 +87,55 @@ function validEntry(e) {
 let entries = [];
 try {
   const saved = JSON.parse(localStorage.getItem(key) || '[]');
-  if (!Array.isArray(saved) || !saved.every(validEntry)) throw Error('账本格式异常');
+  if (!Array.isArray(saved) || !saved.every(e=>validEntry(e))) throw Error('账本格式异常');
   entries = saved;
 } catch (e) {
+  storageLocked=true;
   alert('无法读取现有账本。请先检查浏览器存储或恢复备份。');
 }
 let month = localDate().slice(0,7), type = 'expense', editing = null, view = 'ledger';
 function persist(next) {
+  if(storageLocked) {alert('原始数据读取异常，已暂停写入。请先导出原始数据或恢复备份。');return false;}
+  if(!captureSnapshot()) return false;
   try { localStorage.setItem(key, JSON.stringify(next)); entries = next; return true; }
   catch { alert('保存失败，浏览器存储可能已满或不可用。'); return false; }
+}
+function captureSnapshot() {
+  try {
+    const bills=localStorage.getItem(key), prefs=localStorage.getItem(preferenceKey);
+    if(bills===null && prefs===null) return true;
+    let old=[];
+    try {old=JSON.parse(localStorage.getItem(snapshotKey)||'[]');} catch {}
+    if(!Array.isArray(old)) old=[];
+    if(old[0]?.bills===bills && old[0]?.prefs===prefs) return true;
+    const next=[{time:Date.now(),bills,prefs},...old].slice(0,3);
+    while(next.length) {
+      try {localStorage.setItem(snapshotKey,JSON.stringify(next));return true;}
+      catch {next.pop();}
+    }
+  } catch {}
+  alert('无法保存保护备份，请先导出备份并检查设备存储空间。'); return false;
+}
+function restoreLedgerData(data) {
+  const p=data.preferences===undefined ? getPreferences() : data.preferences;
+  if(!validPreferences(p) || !Array.isArray(data.entries)
+    || !data.entries.every(e=>validEntry(e,p.customCategories||[]))
+    || new Set(data.entries.map(e=>e.id)).size!==data.entries.length) return false;
+  if(!captureSnapshot()) return false;
+  let oldBills,oldPrefs;
+  try {
+    oldBills=localStorage.getItem(key); oldPrefs=localStorage.getItem(preferenceKey);
+    localStorage.setItem(key,JSON.stringify(data.entries));
+    localStorage.setItem(preferenceKey,JSON.stringify(p));
+  } catch {
+    try {
+      if(oldBills===null) localStorage.removeItem(key); else if(oldBills!==undefined) localStorage.setItem(key,oldBills);
+      if(oldPrefs===null) localStorage.removeItem(preferenceKey); else if(oldPrefs!==undefined) localStorage.setItem(preferenceKey,oldPrefs);
+    } catch {storageLocked=true;}
+    alert('恢复失败，请检查存储空间。请保留原备份文件。');return false;
+  }
+  entries=data.entries; preferences=p; refreshCustomCategories(p.customCategories);
+  storageLocked=false; return true;
 }
 const money = cents => '¥' + (cents/100).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
 function node(tag, cls, text) {
@@ -115,6 +201,8 @@ function drawCategoryChoices() {
   const groups=categoryGroups[type].map(([label,items])=>[label,[...items]]);
   const selected=$('category').value;
   if(legacyCategories[type].includes(selected)) groups.push(['原账单分类',[selected]]);
+  const personal=customCategories.filter(c=>c.type===type).map(c=>c.name);
+  if(personal.length) groups.push(['自定义分类',personal]);
   for(const [label,items] of groups) {
     const matches=items.filter(c=>c.toLowerCase().includes(query)); if(!matches.length) continue;
     box.append(node('h3','choiceGroup',label));
@@ -166,7 +254,7 @@ $('delete').onclick = () => {
 $('settings').onclick = () => { $('status').textContent=''; $('backup').showModal(); };
 function download(content, mime, ext) {
   const url = URL.createObjectURL(new Blob([content],{type:mime}));
-  const a = document.createElement('a'); a.href=url; a.download='小账本-'+localDate()+'.'+ext;
+  const a = document.createElement('a'); a.href=url; a.download='金库-'+localDate()+'.'+ext;
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url),30000);
 }
 $('exportJson').onclick = () => download(JSON.stringify({version:1,entries,preferences:getPreferences()},null,2),'application/json','json');
@@ -184,11 +272,11 @@ $('importFile').onchange = async event => {
   try {
     if (file.size > 10000000) throw Error('文件过大');
     const data = JSON.parse(await file.text());
-    if (data.version !== 1 || !Array.isArray(data.entries) || !data.entries.every(validEntry)
+    const incomingCustom=data.preferences?.customCategories || [];
+    if (data.version !== 1 || !Array.isArray(data.entries) || !data.entries.every(e=>validEntry(e,incomingCustom))
       || new Set(data.entries.map(e => e.id)).size !== data.entries.length) throw Error('格式不正确');
     if (data.preferences !== undefined && !validPreferences(data.preferences)) throw Error('设置格式不正确');
-    if (confirm('恢复备份将替换当前全部账单，是否继续？') && persist(data.entries)) {
-      if (data.preferences !== undefined) savePreferences(data.preferences);
+    if (confirm('恢复备份将替换当前全部账单，是否继续？') && restoreLedgerData(data)) {
       $('status').textContent='已恢复 '+data.entries.length+' 笔账单。'; render();
     }
   } catch (e) { $('status').textContent='恢复失败：'+e.message; }
@@ -196,5 +284,5 @@ $('importFile').onchange = async event => {
 };
 render();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  window.addEventListener('load',() => navigator.serviceWorker.register('./sw.js?v=11').catch(() => {}));
+  window.addEventListener('load',() => navigator.serviceWorker.register('./sw.js?v=12').catch(() => {}));
 }
