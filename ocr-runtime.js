@@ -2,6 +2,7 @@
 const ocrBase=new URL('./ocr/',location.href).href;
 let ocrWorker=null,ocrPromise=null,ocrScript=null,ocrSession=0,ocrPreviewUrl='',ocrReady=null;
 let ocrFileObject=null,ocrBusy=false;
+let ocrRange={top:0,bottom:100};
 function ocrTimeout(promise,ms) {
   let timer;
   return Promise.race([promise,new Promise((_,reject)=>{
@@ -82,6 +83,8 @@ function resetOcrImage() {
   ocrReady=null;
   if(ocrPreviewUrl) {URL.revokeObjectURL(ocrPreviewUrl);ocrPreviewUrl='';}
   $('ocrPreview').removeAttribute('src');$('ocrPreview').hidden=true;
+  $('ocrCropImage').removeAttribute('src');$('ocrCrop').hidden=true;$('ocrCrop').open=false;
+  ocrRange={top:0,bottom:100};$('ocrCropTop').value=0;$('ocrCropBottom').value=100;
   $('ocrReview').hidden=true;$('ocrProgress').hidden=true;$('ocrText').textContent='';
 }
 function closeOcr() {
@@ -93,17 +96,70 @@ function imageCanvas(url,detailed=false) {
   return new Promise((resolve,reject)=>{
     const img=new Image();
     img.onload=()=>{
-      const maxSide=detailed?3200:2000, maxPixels=detailed?5000000:1800000;
-      const scale=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight),
-        Math.sqrt(maxPixels/(img.naturalWidth*img.naturalHeight)));
+      const top=Math.floor(img.naturalHeight*ocrRange.top/100);
+      const bottom=Math.max(top+1,Math.ceil(img.naturalHeight*ocrRange.bottom/100));
+      const width=img.naturalWidth,height=bottom-top;
+      const maxSide=detailed?3400:2600, maxPixels=detailed?5500000:3200000;
+      const scale=Math.min(detailed?1.5:1,maxSide/Math.max(width,height),Math.sqrt(maxPixels/(width*height)));
       const canvas=document.createElement('canvas');
-      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
       const ctx=canvas.getContext('2d');
       if(!ctx) {reject(Error('无法处理图片'));return;}
-      ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas);
+      try {
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img,0,top,width,height,0,0,canvas.width,canvas.height);
+        const sample=document.createElement('canvas');sample.width=16;sample.height=16;
+        const sampleCtx=sample.getContext('2d');sampleCtx.drawImage(canvas,0,0,16,16);
+        const pixels=sampleCtx.getImageData(0,0,16,16).data;
+        let dark=0;
+        for(let i=0;i<pixels.length;i+=4)if(pixels[i]*.299+pixels[i+1]*.587+pixels[i+2]*.114<95)dark++;
+        const invert=dark>155;
+        canvas._ocrDark=invert;
+        if(detailed || invert) {
+          const data=ctx.getImageData(0,0,canvas.width,canvas.height),p=data.data;
+          for(let i=0;i<p.length;i+=4) {
+            let gray=p[i]*.299+p[i+1]*.587+p[i+2]*.114;
+            if(invert)gray=255-gray;
+            if(detailed)gray=(gray-128)*1.18+128;
+            gray=Math.max(0,Math.min(255,gray));
+            p[i]=p[i+1]=p[i+2]=gray;
+          }
+          ctx.putImageData(data,0,0);
+        }
+        resolve(canvas);
+      } catch(err) {reject(Error('图片处理失败'));}
     };
     img.onerror=()=>reject(Error('图片读取失败'));img.src=url;
   });
+}
+// On dark receipt screens, read the prominent amount line separately.
+function receiptAmountCanvas(canvas) {
+  const w=canvas.width,h=canvas.height,ctx=canvas.getContext('2d');
+  if(w<100||h<100)return null;
+  const pixels=ctx.getImageData(0,0,w,Math.ceil(h*.68)).data;
+  const bands=[];let band=null,gap=0;
+  for(let y=0;y<Math.ceil(h*.68);y++) {
+    let lo=w,hi=-1,count=0;
+    for(let x=0;x<w;x++) {
+      const i=(y*w+x)*4;
+      if(pixels[i]<120) {lo=Math.min(lo,x);hi=x;count++;}
+    }
+    if(count>=Math.max(3,w*.003)) {
+      if(!band)band={top:y,bottom:y,left:lo,right:hi};
+      band.bottom=y;band.left=Math.min(band.left,lo);band.right=Math.max(band.right,hi);gap=0;
+    } else if(band && ++gap>3) {bands.push(band);band=null;gap=0;}
+  }
+  if(band)bands.push(band);
+  const choices=bands.filter(b=>{
+    const bw=b.right-b.left+1,bh=b.bottom-b.top+1;
+    return bw/bh>1.8 && bw<w*.92 && bh>h*.012 && b.top>h*.15;
+  }).sort((a,b)=>(b.bottom-b.top)*(b.right-b.left)-(a.bottom-a.top)*(a.right-a.left));
+  if(!choices.length)return null;
+  const b=choices[0],pad=8,x=Math.max(0,b.left-pad),y=Math.max(0,b.top-pad);
+  const bw=Math.min(w-x,b.right-x+pad+1),bh=Math.min(h-y,b.bottom-y+pad+1);
+  const out=document.createElement('canvas');out.width=bw*2+32;out.height=bh*2+32;
+  const c=out.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,out.width,out.height);
+  c.drawImage(canvas,x,y,bw,bh,16,16,bw*2,bh*2);return out;
 }
 async function recognizeOcr(detailed=false) {
   if(!ocrFileObject || ocrBusy) return;
@@ -115,18 +171,62 @@ async function recognizeOcr(detailed=false) {
     const [canvas,worker]=await Promise.all([ocrTimeout(imageCanvas(ocrPreviewUrl,detailed),20000),prepareOcr(session)]);
     if(session!==ocrSession) return;
     $('ocrStatus').textContent='正在识别文字…';
-    let result;
-    try {result=await ocrTimeout(worker.recognize(canvas),90000);}
-    finally {canvas.width=canvas.height=1;}
+    let result,text,parsed;
+    try {
+      result=await ocrTimeout(worker.recognize(canvas),90000);
+      text=result.data.text||'';parsed=parseScreenshotText(text);
+      // Sparse layout helps with large amounts and isolated message cards.
+      if(!parsed.amounts.length || parsed.ambiguous || canvas._ocrDark) {
+        $('ocrStatus').textContent='正在补充识别金额…';
+        try {
+          await ocrTimeout(worker.setParameters({tessedit_pageseg_mode:'11'}),10000);
+          const extra=await ocrTimeout(worker.recognize(canvas),60000);
+          const alternative=parseScreenshotText(extra.data.text||'');
+          if(alternative.amounts.length && (!parsed.amounts.length || (parsed.ambiguous && !alternative.ambiguous))) {
+            parsed.amounts=alternative.amounts;parsed.ambiguous=alternative.ambiguous;
+          } else if(canvas._ocrDark && alternative.amounts.length && parsed.amounts[0]!==alternative.amounts[0]) {
+            parsed.amounts=[...new Set([...parsed.amounts,...alternative.amounts])].slice(0,12);
+            parsed.ambiguous=true;
+          }
+          parsed.merchant=parsed.merchant||alternative.merchant;
+          parsed.date=parsed.date||alternative.date;parsed.time=parsed.time||alternative.time;
+          if(extra.data.text && extra.data.text!==text)text+='\n--- 补充识别 ---\n'+extra.data.text;
+        } catch(err) {
+          if(!parsed.amounts.length)throw err;
+        } finally {await ocrTimeout(worker.setParameters({tessedit_pageseg_mode:'6'}),10000).catch(()=>{});}
+      }
+      if(canvas._ocrDark) {
+        const amountImage=receiptAmountCanvas(canvas);
+        if(amountImage) {
+          try {
+            await ocrTimeout(worker.setParameters({tessedit_pageseg_mode:'8',tessedit_char_whitelist:'0123456789.,+-¥'}),10000);
+            const amountResult=await ocrTimeout(worker.recognize(amountImage),30000);
+            const m=(amountResult.data.text||'').match(/\d{1,8}\.\d{2}/);
+            if(m) {
+              const value=Number(m[0]).toFixed(2);
+              if(parsed.amounts.length && !parsed.amounts.includes(value))parsed.ambiguous=true;
+              parsed.amounts=[value,...parsed.amounts.filter(v=>v!==value)].slice(0,12);
+            }
+          } catch {} finally {
+            amountImage.width=amountImage.height=1;
+            await ocrTimeout(worker.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:''}),10000).catch(()=>{});
+          }
+        }
+      }
+    } finally {canvas.width=canvas.height=1;}
     if(session!==ocrSession) return;
-    const text=result.data.text||'',parsed=parseScreenshotText(text);ocrReady={text,parsed};
+    ocrReady={text,parsed};
     $('ocrAmount').replaceChildren();
     const none=node('option','','手动填写');none.value='';$('ocrAmount').append(none);
     parsed.amounts.forEach(v=>{const o=node('option','','¥'+v);o.value=v;$('ocrAmount').append(o);});
-    $('ocrAmount').value=parsed.amounts[0]||'';
+    $('ocrAmount').value=parsed.ambiguous?'':parsed.amounts[0]||'';
+    $('ocrAmountEdit').value=$('ocrAmount').value;
+    $('ocrType').value=parsed.direction;
     $('ocrMerchant').value=parsed.merchant;$('ocrDate').value=parsed.date||localDate();$('ocrTime').value=parsed.time;
     $('ocrText').textContent=text;$('ocrReview').hidden=false;
-    $('ocrStatus').textContent='请核对金额、日期和商家。'+(!parsed.date?' 未识别到日期，已填今天。':'');
+    $('ocrStatus').textContent=(parsed.source?parsed.source+' · ':'')+
+      (parsed.ambiguous?'发现多个金额，请选择本次交易。':'请核对金额、日期和商家。')+
+      (!parsed.date?' 未识别到日期，已填今天。':'');
   } catch(err) {
     if(session===ocrSession) {
       if(ocrWorker) {const w=ocrWorker;ocrWorker=null;Promise.resolve(w.terminate()).catch(()=>{});}
@@ -152,18 +252,37 @@ $('ocrFile').onchange=e=>{
   if(file.size>25*1024*1024) {$('ocrStatus').textContent='图片超过 25 MB，请先裁剪截图。';return;}
   ocrFileObject=file;ocrPreviewUrl=URL.createObjectURL(file);
   $('ocrPreview').src=ocrPreviewUrl;$('ocrPreview').hidden=false;
+  $('ocrCropImage').src=ocrPreviewUrl;$('ocrCrop').hidden=false;
   recognizeOcr();
 };
+$('ocrAmount').onchange=()=>{$('ocrAmountEdit').value=$('ocrAmount').value;};
+function updateOcrRange() {
+  let top=Number($('ocrCropTop').value),bottom=Number($('ocrCropBottom').value);
+  if(top>=bottom) {
+    if(document.activeElement===$('ocrCropTop'))top=bottom-1;
+    else bottom=top+1;
+  }
+  ocrRange={top,bottom};$('ocrCropTop').value=top;$('ocrCropBottom').value=bottom;
+  $('ocrCropWindow').style.top=top+'%';$('ocrCropWindow').style.height=(bottom-top)+'%';
+}
+$('ocrCropTop').oninput=updateOcrRange;$('ocrCropBottom').oninput=updateOcrRange;
+$('ocrCropRun').onclick=()=>{if(!ocrBusy){updateOcrRange();recognizeOcr(true);}};
 $('ocrRetry').onclick=()=>recognizeOcr(true);
 $('ocrTryAgain').onclick=()=>recognizeOcr();
 $('ocrManual').onclick=()=>{$('ocrDialog').close();openEditor();};
 $('ocrUse').onclick=()=>{
   if(!ocrReady) return;
-  const data={amount:$('ocrAmount').value,merchant:$('ocrMerchant').value.trim(),date:$('ocrDate').value,
+  const amount=Number($('ocrAmountEdit').value);
+  if(!Number.isFinite(amount)||amount<=0||amount>999999999) {
+    $('ocrAmountEdit').focus();$('ocrStatus').textContent='请填写正确的金额。';return;
+  }
+  const data={amount:amount.toFixed(2),type:$('ocrType').value,merchant:$('ocrMerchant').value.trim(),date:$('ocrDate').value,
     time:$('ocrTime').value,category:screenshotCategory(ocrReady.text)};
   if(data.date && !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) return;
-  $('ocrDialog').close();openEditor();
+  $('ocrDialog').close();openEditor();setType(data.type);
   $('amount').value=data.amount;$('note').value=data.merchant;
   $('date').value=data.date||localDate();$('entryTime').value=data.time||'';
-  $('category').value=data.category;syncCategoryPicker();
+  if(categories[data.type].includes(data.category))$('category').value=data.category;
+  else $('category').value='其他';
+  syncCategoryPicker();
 };

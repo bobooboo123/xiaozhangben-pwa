@@ -354,3 +354,11 @@ html.ios-standalone body::before{content:"";position:fixed;top:0;left:0;right:0;
 html.ios-standalone header{position:relative;z-index:2}
 html.ios-standalone header h1{color:#fff}
 html.ios-standalone main{padding-top:calc(env(safe-area-inset-top, 0px) + 6px)}
+
+#ocrCrop{margin:10px 0;color:var(--ink)}
+#ocrCrop summary{cursor:pointer;color:var(--accent-dark);padding:8px 0}
+.ocrCropStage{position:relative;width:fit-content;max-width:100%;margin:8px auto;overflow:hidden;border-radius:10px}
+.ocrCropStage img{display:block;max-width:100%;max-height:280px;width:auto;height:auto}
+#ocrCropWindow{position:absolute;left:0;right:0;top:0;height:100%;border:2px solid var(--accent);background:#626bd119;pointer-events:none}
+#ocrCrop input[type=range]{padding:0;border:0;accent-color:var(--accent)}
+#ocrAmountEdit,#ocrType{font-size:16px}

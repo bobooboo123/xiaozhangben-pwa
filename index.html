@@ -18,8 +18,8 @@
 </script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="fonts.css?v=22">
-<link rel="stylesheet" href="style.css?v=22">
+<link rel="stylesheet" href="fonts.css?v=23">
+<link rel="stylesheet" href="style.css?v=23">
 <title>金库</title>
 </head>
 <body>
@@ -92,7 +92,7 @@
 <button id="repeatsOpen" class="secondary">管理定期账单</button>
 <button id="snapshotsOpen" class="secondary">数据保护与本地恢复</button>
 <label class="import">恢复备份<input id="importFile" type="file" accept=".json,application/json"></label>
-<p id="status" role="status"></p><p class="appVersion">金库 · v22</p></dialog>
+<p id="status" role="status"></p><p class="appVersion">金库 · v23</p></dialog>
 <dialog id="customDialog"><div class="dialoghead"><h2>自定义分类</h2><button class="close" data-close="customDialog" aria-label="关闭">×</button></div>
 <form id="customForm"><label>类型<select id="customType"><option value="expense">支出</option><option value="income">收入</option></select></label>
 <label>名称<input id="customName" maxlength="12" required placeholder="例如 咖啡豆"></label>
@@ -104,12 +104,20 @@
 <dialog id="snapshotsDialog"><div class="dialoghead"><h2>数据保护</h2><button class="close" data-close="snapshotsDialog" aria-label="关闭">×</button></div><p>自动保留最多 3 份本地修改前的备份。清除网站数据仍可能删除它们，请定期导出备份。</p>
 <div id="snapshotsList"></div><button id="rawExport" class="secondary">导出当前原始数据</button><p id="snapshotStatus" role="status"></p></dialog>
 <dialog id="ocrDialog"><div class="dialoghead"><h2>截图识别记账</h2><button class="close" data-close="ocrDialog" aria-label="关闭">×</button></div>
-<p>选择支付截图。图片在设备上识别，不会上传。首次使用需要联网加载识别组件。</p>
+<p>支持微信支付页面、微信支付助手消息、支付宝和银行卡交易截图。图片在本机识别，不会上传。</p>
 <label>选择截图<input id="ocrFile" type="file" accept="image/*"></label>
 <img id="ocrPreview" class="ocrPreview" alt="所选截图预览" hidden>
+<details id="ocrCrop" hidden><summary>截图有多笔？选择一段识别</summary>
+<p>拖动上下范围，只保留要记的那笔交易。</p>
+<div class="ocrCropStage"><img id="ocrCropImage" alt="截图范围预览"><div id="ocrCropWindow"></div></div>
+<label>上边界<input id="ocrCropTop" type="range" min="0" max="99" value="0"></label>
+<label>下边界<input id="ocrCropBottom" type="range" min="1" max="100" value="100"></label>
+<button id="ocrCropRun" class="secondary" type="button">识别选中范围</button></details>
 <p id="ocrStatus" role="status" aria-live="polite"></p><progress id="ocrProgress" max="1" value="0" hidden></progress>
 <div class="ocrRecovery"><button id="ocrTryAgain" class="secondary" type="button" hidden>重新识别</button><button id="ocrManual" class="secondary" type="button">手动记账</button></div>
-<div id="ocrReview" hidden><label>识别到的金额<select id="ocrAmount"></select></label>
+<div id="ocrReview" hidden><label>金额候选<select id="ocrAmount"></select></label>
+<label>确认金额（元）<input id="ocrAmountEdit" type="number" inputmode="decimal" min="0.01" max="999999999" step="0.01" placeholder="填写金额"></label>
+<label>收支类型<select id="ocrType"><option value="expense">支出</option><option value="income">收入</option></select></label>
 <label>商家或备注<input id="ocrMerchant" maxlength="100"></label>
 <div class="rangeFields"><label>日期<input id="ocrDate" type="date"></label><label>时间<input id="ocrTime" type="time"></label></div>
 <details><summary>查看识别文字</summary><pre id="ocrText"></pre></details>
@@ -153,13 +161,13 @@
     </svg>
   </button>
 </div>
-<script src="icons.js?v=22"></script>
-<script src="app.js?v=22"></script>
-<script src="features.js?v=22"></script>
-<script src="insights.js?v=22"></script>
-<script src="excel.js?v=22"></script>
-<script src="pet.js?v=22"></script>
-<script src="enhancements.js?v=22"></script>
-<script src="ocr.js?v=22"></script>
-<script src="ocr-runtime.js?v=22"></script>
+<script src="icons.js?v=23"></script>
+<script src="app.js?v=23"></script>
+<script src="features.js?v=23"></script>
+<script src="insights.js?v=23"></script>
+<script src="excel.js?v=23"></script>
+<script src="pet.js?v=23"></script>
+<script src="enhancements.js?v=23"></script>
+<script src="ocr.js?v=23"></script>
+<script src="ocr-runtime.js?v=23"></script>
 </body></html>
