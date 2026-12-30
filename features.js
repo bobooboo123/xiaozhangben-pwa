@@ -68,7 +68,7 @@ $('entryForm').onsubmit = event => {
 };
 function showBudget(exp) {
   const box=$('budgetDisplay'), limit=preferences.budgets[month]||0; box.replaceChildren();
-  if (!limit) { box.append(node('p','muted','尚未设置本月预算')); return; }
+    if (!limit) { box.append(node('p','muted budgetEmpty','未设置')); return; }
   const remaining=limit-exp, percent=exp/limit*100;
   box.append(node('p','budgetAmount',remaining >= 0 ? '剩余 '+money(remaining) : '已超支 '+money(-remaining)));
   const track=node('div','track'), fill=node('div','fill'); fill.style.width=Math.min(100,percent)+'%';

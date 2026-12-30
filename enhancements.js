@@ -116,7 +116,10 @@ $('categoryBudgetForm').onsubmit=e=>{
 function drawCategoryBudgets() {
   const box=$('categoryBudgetDisplay');box.replaceChildren();
   const rows=Object.entries(preferences.categoryBudgets||{}).filter(([k])=>k.startsWith(month+'|'));
-  if(!rows.length) {box.append(node('p','muted','可为餐饮、交通等分类单独设置预算。'));return;}
+  if(!rows.length) {box.append(node('p','muted budgetEmpty','未设置'));return;}
+  const details=node('details','categoryBudgetDetails');
+  details.append(node('summary','', '已设置 '+rows.length+' 类'));
+  const list=node('div','categoryBudgetList');details.append(list);box.append(details);
   rows.forEach(([k,limit])=>{
     const c=k.slice(8), spent=entries.filter(e=>e.type==='expense' && e.date.startsWith(month) && e.category===c).reduce((s,e)=>s+e.cents,0);
     const row=node('div','barrow'), label=node('div','barlabel'), track=node('div','track'), fill=node('div','fill');
@@ -124,7 +127,7 @@ function drawCategoryBudgets() {
     fill.style.width=Math.min(100,spent/limit*100)+'%'; if(spent>=limit) fill.style.background='#b64c43';
     track.append(fill);row.append(label,track);
     if(spent>=limit*.8) row.append(node('p','muted',spent>=limit?'预算已用完或超支':'已使用 80% 以上'));
-    box.append(row);
+    list.append(row);
   });
 }
 function drawComparison() {
@@ -164,7 +167,7 @@ function deleteLedgerEntry(e) {
   if(persist(entries.filter(x=>x.id!==e.id))) {
     if($('editor').open)$('editor').close();
     undoEntry=e;$('undoToast').hidden=false;
-    clearTimeout(undoTimer);undoTimer=setTimeout(()=>{$('undoToast').hidden=true;undoEntry=null;},12000);
+    clearTimeout(undoTimer);undoTimer=setTimeout(()=>{$('undoToast').hidden=true;undoEntry=null;},6000);
     render();
     if(view==='calendar')drawCalendar();
   }
