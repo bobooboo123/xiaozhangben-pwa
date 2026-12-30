@@ -330,7 +330,7 @@ $('importFile').onchange = async event => {
 };
 render();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  window.addEventListener('load',() => navigator.serviceWorker.register('./sw.js?v=25').catch(() => {}));
+  window.addEventListener('load',() => navigator.serviceWorker.register('./sw.js?v=26').catch(() => {}));
 }
 // Keep the installed interface at its designed scale on iOS.
 document.addEventListener('gesturestart',event=>event.preventDefault(),{passive:false});

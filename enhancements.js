@@ -167,7 +167,7 @@ function deleteLedgerEntry(e) {
   if(persist(entries.filter(x=>x.id!==e.id))) {
     if($('editor').open)$('editor').close();
     undoEntry=e;$('undoToast').hidden=false;
-    clearTimeout(undoTimer);undoTimer=setTimeout(()=>{$('undoToast').hidden=true;undoEntry=null;},6000);
+    clearTimeout(undoTimer);undoTimer=setTimeout(()=>{$('undoToast').hidden=true;undoEntry=null;},3000);
     render();
     if(view==='calendar')drawCalendar();
   }
