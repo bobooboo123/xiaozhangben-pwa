@@ -280,7 +280,7 @@ $('ocrUse').onclick=()=>{
     time:$('ocrTime').value,category:screenshotCategory(ocrReady.text)};
   if(data.date && !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) return;
   $('ocrDialog').close();openEditor();setType(data.type);
-  $('amount').value=data.amount;$('note').value=data.merchant;
+  $('amount').value=data.amount;$('merchant').value=data.merchant;
   $('date').value=data.date||localDate();$('entryTime').value=data.time||'';
   if(categories[data.type].includes(data.category))$('category').value=data.category;
   else $('category').value='其他';

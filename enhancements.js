@@ -59,7 +59,7 @@ $('repeatEntry').onclick=()=>{
   const p=getPreferences(), day=Number(e.date.slice(-2));
   const base=e.date>localDate()?e.date:localDate(), next=firstRepeatAfter(base,day);
   if(!confirm('按已保存的账单，每月 '+day+' 日提醒？首次为 '+next+'。')) return;
-  p.repeats=[...(p.repeats||[]),{id:uid(),day,next,entry:{type:e.type,category:e.category,cents:e.cents,note:e.note,accountId:e.accountId||''}}];
+  p.repeats=[...(p.repeats||[]),{id:uid(),day,next,entry:{type:e.type,category:e.category,cents:e.cents,note:e.note,merchant:e.merchant||'',accountId:e.accountId||''}}];
   if(!validPreferences(p)) {alert('定期账单已满或格式异常。');return;}
   if(savePreferences(p)) {$('editor').close();render();}
 };
@@ -148,28 +148,30 @@ function drawSearch() {
   count.hidden=!query; if(!query) return;
   const filter=$('filter').value, list=$('list');list.replaceChildren();
   const rows=entries.filter(e=>(filter==='all'||e.type===filter)
-    && [e.category,e.note,e.date,e.time||'',(e.cents/100).toFixed(2),accountName(e.accountId)].some(s=>s.toLowerCase().includes(query)))
+    && [e.category,e.note,e.merchant||'',e.date,e.time||'',(e.cents/100).toFixed(2),accountName(e.accountId)].some(s=>s.toLowerCase().includes(query)))
     .sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
   count.textContent='全部月份共找到 '+rows.length+' 笔';
   rows.forEach(e=>{
-    const row=node('button','entry'), detail=node('span','details');
-    detail.append(node('strong','',e.category),node('small','',e.date+(e.time?' '+e.time:'')+(e.note?' · '+e.note:'')));
-    row.append(categoryBadge(e.category),detail,node('span','value',(e.type==='income'?'+':'−')+money(e.cents)));
-    row.onclick=()=>openEditor(e);list.append(row);
+    list.append(makeLedgerRow(e));
   });
   if(!rows.length) list.append(node('p','empty','没有找到匹配的账单。'));
 }
 $('searchAll').oninput=()=>render();
 $('filter').onchange=()=>render();
 let undoEntry=null,undoTimer=0;
-$('delete').onclick=()=>{
-  const e=entries.find(x=>x.id===editing);
-  if(!e || !confirm('确定删除这笔账单？')) return;
+function deleteLedgerEntry(e) {
+  if(!e || !entries.some(x=>x.id===e.id)) return;
   if(persist(entries.filter(x=>x.id!==e.id))) {
-    $('editor').close();undoEntry=e;$('undoToast').hidden=false;
+    if($('editor').open)$('editor').close();
+    undoEntry=e;$('undoToast').hidden=false;
     clearTimeout(undoTimer);undoTimer=setTimeout(()=>{$('undoToast').hidden=true;undoEntry=null;},12000);
     render();
+    if(view==='calendar')drawCalendar();
   }
+}
+$('delete').onclick=()=>{
+  const e=entries.find(x=>x.id===editing);
+  if(e && confirm('确定删除这笔账单？'))deleteLedgerEntry(e);
 };
 $('undoDelete').onclick=()=>{
   if(undoEntry && !entries.some(x=>x.id===undoEntry.id) && persist([...entries,undoEntry])) render();

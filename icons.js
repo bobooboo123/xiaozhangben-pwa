@@ -71,7 +71,7 @@ for(const [selector,name] of headingIcons) {
     badge.append(uiIcon(name)); heading.prepend(badge);
   });
 }
-const fields={amount:'coin',category:'tag',entryAccount:'accounts',date:'date',note:'memo',
+const fields={amount:'coin',category:'tag',entryAccount:'accounts',date:'date',merchant:'tag',note:'memo',
   budgetAmount:'coin',accountName:'tag',accountOpening:'coin',fromAccount:'transfer',
   toAccount:'accounts',transferAmount:'coin',transferDate:'date',importFile:'upload'};
 for(const [id,name] of Object.entries(fields)) {

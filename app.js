@@ -30,7 +30,9 @@ function validExtraPreferences(p) {
         r && typeof r.id==='string' && validDay(r.next) && Number.isInteger(r.day) && r.day>=1 && r.day<=31
         && r.entry && ['expense','income'].includes(r.entry.type) && knownCategory(r.entry.type,r.entry.category,custom)
         && Number.isSafeInteger(r.entry.cents) && r.entry.cents>0 && r.entry.cents<=99999999900
-        && typeof r.entry.note==='string' && r.entry.note.length<=100 && typeof r.entry.accountId==='string')));
+        && typeof r.entry.note==='string' && r.entry.note.length<=100
+        && (r.entry.merchant===undefined || (typeof r.entry.merchant==='string' && r.entry.merchant.length<=100))
+        && typeof r.entry.accountId==='string')));
 }
 let customCategories=[];
 try {
@@ -80,6 +82,7 @@ function validEntry(e, extra=customCategories) {
   return e && typeof e.id === 'string' && ['expense','income'].includes(e.type)
     && Number.isSafeInteger(e.cents) && e.cents > 0 && e.cents <= 99999999900
     && knownCategory(e.type,e.category,extra) && typeof e.note === 'string' && e.note.length <= 100
+    && (e.merchant===undefined || (typeof e.merchant==='string' && e.merchant.length<=100))
     && (e.accountId === undefined || typeof e.accountId === 'string')
     && (e.time === undefined || (typeof e.time==='string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(e.time)))
     && typeof e.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.date)
@@ -142,6 +145,51 @@ const money = cents => '¥' + (cents/100).toLocaleString('zh-CN',{minimumFractio
 function node(tag, cls, text) {
   const n = document.createElement(tag); if(cls) n.className = cls; if(text !== undefined) n.textContent = text; return n;
 }
+function makeLedgerRow(e) {
+  const wrap=node('div','swipeItem'), row=node('button','entry'), del=node('button','swipeDelete','删除');
+  row.type=del.type='button';del.tabIndex=-1;del.setAttribute('aria-label','删除这笔账单');
+  row.append(categoryBadge(e.category));
+  const detail=node('span','details');
+  detail.append(node('strong','',e.merchant||e.category),
+    node('small','',[e.merchant?e.category:'',e.date+(e.time?' '+e.time:''),e.note||''].filter(Boolean).join(' · ')));
+  row.append(detail,node('span','value '+(e.type==='income'?'positive':''),(e.type==='income'?'+':'−')+money(e.cents)));
+  wrap.append(del,row);
+  let start=null,dx=0,dragging=false,opened=false,suppress=false;
+  const settle=open=>{
+    opened=open;row.style.transform=open?'translateX(-80px)':'';
+    wrap.classList.toggle('swipeOpen',open);del.tabIndex=open?0:-1;
+  };
+  row.addEventListener('pointerdown',ev=>{
+    if(!ev.isPrimary || (ev.pointerType==='mouse' && ev.button!==0))return;
+    start={x:ev.clientX,y:ev.clientY,id:ev.pointerId};dx=0;dragging=false;suppress=false;
+  });
+  row.addEventListener('pointermove',ev=>{
+    if(!start||ev.pointerId!==start.id)return;
+    dx=ev.clientX-start.x;const dy=ev.clientY-start.y;
+    if(!dragging && Math.abs(dy)>12 && Math.abs(dy)>Math.abs(dx)){start=null;return;}
+    if(!dragging && Math.abs(dx)>10 && Math.abs(dx)>Math.abs(dy)){
+      dragging=true;suppress=true;row.setPointerCapture(ev.pointerId);row.classList.add('swipeDragging');
+    }
+    if(dragging){ev.preventDefault();const offset=Math.min(0,Math.max(-wrap.clientWidth,dx+(opened?-80:0)));row.style.transform='translateX('+offset+'px)';}
+  });
+  const finish=ev=>{
+    if(!start)return;
+    start=null;row.classList.remove('swipeDragging');
+    if(!dragging)return;
+    dragging=false;
+    if(ev.type!=='pointercancel' && dx< -Math.min(140,wrap.clientWidth*.48)){
+      settle(false);deleteLedgerEntry(e);return;
+    }
+    settle(ev.type!=='pointercancel' && (dx< -35 || (opened && dx<35)));
+  };
+  row.addEventListener('pointerup',finish);row.addEventListener('pointercancel',finish);
+  row.onclick=()=>{
+    if(suppress){suppress=false;return;}
+    if(opened){settle(false);return;}openEditor(e);
+  };
+  del.onclick=()=>{settle(false);deleteLedgerEntry(e);};
+  return wrap;
+}
 function render() {
   const [year, mon] = month.split('-');
   $('monthLabel').textContent = year + '年' + Number(mon) + '月';
@@ -158,12 +206,7 @@ function render() {
     badge.append(uiIcon('records')); empty.append(badge,node('span','','暂无账单，点击下方 ＋ 记一笔')); list.append(empty);
   }
   for (const e of filtered) {
-    const row = node('button','entry'); row.type = 'button';
-    row.append(categoryBadge(e.category));
-    const detail = node('span','details');
-    detail.append(node('strong','',e.category),node('small','',e.date + (e.time?' '+e.time:'') + (e.note ? ' · ' + e.note : '')));
-    row.append(detail,node('span','value ' + (e.type === 'income' ? 'positive' : ''),(e.type === 'income' ? '+' : '−') + money(e.cents)));
-    row.onclick = () => openEditor(e); list.append(row);
+    list.append(makeLedgerRow(e));
   }
   const breakdown = $('breakdown'); breakdown.replaceChildren();
   if (!exp) breakdown.append(node('div','empty','本月暂无支出'));
@@ -226,6 +269,7 @@ function openEditor(e = null) {
   $('amount').value = e ? (e.cents/100).toFixed(2) : '';
   $('date').value = e ? e.date : localDate();
   $('entryTime').value = e?.time || '';
+  $('merchant').value = e?.merchant || '';
   $('note').value = e ? e.note : '';
   $('delete').hidden = !e; $('editor').showModal();
 }
@@ -243,7 +287,7 @@ $('entryForm').onsubmit = event => {
   const e = {id:editing || (Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),
     type, cents:Math.round(Number($('amount').value)*100), category:$('category').value,
     accountId:$('entryAccount').value || '',
-    date:$('date').value, note:$('note').value.trim(), ...($('entryTime').value?{time:$('entryTime').value}:{})};
+    date:$('date').value, merchant:$('merchant').value.trim(), note:$('note').value.trim(), ...($('entryTime').value?{time:$('entryTime').value}:{})};
   if (!validEntry(e)) { alert('请检查金额和日期。'); return; }
   const next = editing ? entries.map(x => x.id === editing ? e : x) : [...entries,e];
   if (persist(next)) { month=e.date.slice(0,7); $('editor').close(); render(); }
@@ -266,7 +310,7 @@ function csvCell(v) {
   return '"'+s.replace(/"/g,'""')+'"';
 }
 $('exportCsv').onclick = () => {
-  const rows = [['日期','类型','分类','金额','备注','时间'],...entries.map(e => [e.date,e.type === 'income' ? '收入' : '支出',e.category,(e.cents/100).toFixed(2),e.note,e.time||''])];
+  const rows = [['日期','类型','分类','金额','备注','时间','商家名称'],...entries.map(e => [e.date,e.type === 'income' ? '收入' : '支出',e.category,(e.cents/100).toFixed(2),e.note,e.time||'',e.merchant||''])];
   download('\uFEFF'+rows.map(r => r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8','csv');
 };
 $('importFile').onchange = async event => {
@@ -286,7 +330,7 @@ $('importFile').onchange = async event => {
 };
 render();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  window.addEventListener('load',() => navigator.serviceWorker.register('./sw.js?v=23').catch(() => {}));
+  window.addEventListener('load',() => navigator.serviceWorker.register('./sw.js?v=24').catch(() => {}));
 }
 // Keep the installed interface at its designed scale on iOS.
 document.addEventListener('gesturestart',event=>event.preventDefault(),{passive:false});

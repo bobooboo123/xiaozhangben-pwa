@@ -362,3 +362,10 @@ html.ios-standalone main{padding-top:calc(env(safe-area-inset-top, 0px) + 6px)}
 #ocrCropWindow{position:absolute;left:0;right:0;top:0;height:100%;border:2px solid var(--accent);background:#626bd119;pointer-events:none}
 #ocrCrop input[type=range]{padding:0;border:0;accent-color:var(--accent)}
 #ocrAmountEdit,#ocrType{font-size:16px}
+
+.swipeItem{position:relative;overflow:hidden;border-radius:18px;background:#b63d42;margin-bottom:8px}
+.swipeItem .entry{position:relative;z-index:1;margin:0;touch-action:pan-y;transition:transform .2s ease;will-change:transform}
+.swipeItem .entry.swipeDragging{transition:none}
+.swipeDelete{position:absolute;right:0;top:0;bottom:0;width:80px;color:#fff;font-weight:650;background:#b63d42}
+.swipeItem .details strong{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.swipeItem .entry{transition:none}}

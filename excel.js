@@ -36,8 +36,8 @@ function zipFiles(files) {
 }
 function makeWorkbook() {
   const sheets=[
-    ['账单',[['日期','类型','分类','金额（元）','账户','备注','时间'],...entries.map(e=>
-      [e.date,e.type==='income'?'收入':'支出',e.category,e.cents/100,accountName(e.accountId),e.note,e.time||''])]],
+    ['账单',[['日期','类型','分类','金额（元）','账户','备注','时间','商家名称'],...entries.map(e=>
+      [e.date,e.type==='income'?'收入':'支出',e.category,e.cents/100,accountName(e.accountId),e.note,e.time||'',e.merchant||''])]],
     ['转账',[['日期','转出账户','转入账户','金额（元）'],...preferences.transfers.map(t=>
       [t.date,accountName(t.from),accountName(t.to),t.cents/100])]],
     ['月度预算',[['月份','预算（元）'],...Object.entries(preferences.budgets).sort().map(([m,c])=>[m,c/100])]]
